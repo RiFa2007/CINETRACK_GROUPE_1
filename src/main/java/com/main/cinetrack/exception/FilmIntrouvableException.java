@@ -1,7 +1,6 @@
 package com.main.cinetrack.exception;
 
-/** Levée quand aucun film ne correspond à l'identifiant demandé. */
-public class FilmIntrouvableException extends Exception {
+public class FilmIntrouvableException extends FilmException {
 
     public FilmIntrouvableException(String message) {
         super(message);

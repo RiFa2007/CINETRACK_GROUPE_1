@@ -1,7 +1,6 @@
 package com.main.cinetrack.exception;
 
-/** Levée quand la durée d'un film n'est pas strictement positive. */
-public class DureeInvalideException extends Exception {
+public class DureeInvalideException extends FilmInvalideException {
 
     public DureeInvalideException(String message) {
         super(message);

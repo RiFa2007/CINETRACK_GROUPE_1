@@ -1,7 +1,6 @@
 package com.main.cinetrack.exception;
 
-/** Levée quand le genre d'un film est vide. */
-public class GenreInvalideException extends Exception {
+public class GenreInvalideException extends FilmInvalideException {
 
     public GenreInvalideException(String message) {
         super(message);

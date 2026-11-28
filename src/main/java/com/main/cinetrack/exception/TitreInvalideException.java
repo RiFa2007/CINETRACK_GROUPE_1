@@ -1,7 +1,6 @@
 package com.main.cinetrack.exception;
 
-/** Levée quand le titre d'un film est vide. */
-public class TitreInvalideException extends Exception {
+public class TitreInvalideException extends FilmInvalideException {
 
     public TitreInvalideException(String message) {
         super(message);

@@ -185,7 +185,7 @@ public class SalleRepository implements ISalleRepository {
     }
 
     /** Transforme le varchar[] de PostgreSQL en « Projecteur, Son ». */
-    private String lireEquipement(Array tableau) throws SQLException {
+    protected String lireEquipement(Array tableau) throws SQLException {
         if (tableau == null) {
             return null;
         }

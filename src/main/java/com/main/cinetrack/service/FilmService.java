@@ -11,6 +11,10 @@ import com.main.cinetrack.exception.FilmNotFoundException;
 import com.main.cinetrack.model.Film;
 import com.main.cinetrack.repository.IFilmRepository;
 
+/**
+ * Service de gestion des films : validation, doublons, CRUD et recherche.
+ * Les appels au repository sont faits directement, sans méthode générique.
+ */
 public class FilmService {
 
     private final IFilmRepository filmRepository;

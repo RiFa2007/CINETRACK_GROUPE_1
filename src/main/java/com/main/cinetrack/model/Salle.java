@@ -32,6 +32,10 @@ public class Salle {
     public int getIdSalle() {
         return idSalle;
     }
+
+    public int getId() {
+        return idSalle;
+    }
  
     public String getNom() {
         return nom;

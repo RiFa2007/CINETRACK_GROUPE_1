@@ -67,7 +67,7 @@
                 </GridPane>
 
                 <HBox alignment="CENTER_RIGHT">
-                    <Button fx:id="btnCreer" text="Créer la séance" styleClass="btn-creer" onAction="#ajouterFilm" />
+                    <Button fx:id="btnCreer" text="Créer le film" styleClass="btn-creer" onAction="#ajouterFilm" />
                 </HBox>
             </VBox>
         </content>

@@ -1,13 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
+<AnchorPane styleClass="form-root" prefHeight="583.0" prefWidth="676.0"
+            xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@../../css/form.css, @../../css/salle.css"
+            fx:controller="com.main.cinetrack.controllers.SalleController.SalleAjouterController">
 
-<VBox maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="120.0" prefWidth="352.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1">
-   <children>
-      <Label text="Ajouter une salle" />
-      <TextField />
-      <Button alignment="CENTER" contentDisplay="CENTER" mnemonicParsing="false" prefHeight="31.0" prefWidth="66.0" text="Ajouter" textAlignment="CENTER" />
-   </children>
-</VBox>
+    <ScrollPane styleClass="form-scroll" fitToWidth="true" hbarPolicy="NEVER"
+                AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+                AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+        <content>
+            <VBox spacing="18.0">
+                <padding>
+                    <Insets bottom="40.0" left="50.0" right="50.0" top="40.0" />
+                </padding>
+
+                <Label text="Ajouter une salle" styleClass="form-titre" />
+                <Label text="Remplissez les informations ci-dessous pour créer une nouvelle salle de cinéma"
+                       styleClass="form-sous-titre" wrapText="true" />
+
+                <GridPane hgap="30.0" vgap="16.0">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="140.0" prefWidth="175.0" hgrow="NEVER" />
+                        <ColumnConstraints hgrow="ALWAYS" minWidth="100.0" />
+                    </columnConstraints>
+
+                    <!-- Nom -->
+                    <Label text="Nom de la salle" styleClass="form-label" GridPane.rowIndex="0" GridPane.valignment="TOP" />
+                    <TextField fx:id="nom" promptText="Ex : Salle 1, Salle Dolby..." styleClass="form-champ" maxWidth="Infinity"
+                               GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                    <!-- Capacité (Places) -->
+                    <Label text="Nombre de places" styleClass="form-label" GridPane.rowIndex="1" GridPane.valignment="TOP" />
+                    <TextField fx:id="capacite" promptText="Ex : 120" styleClass="form-champ" maxWidth="Infinity"
+                               GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                    <!-- Équipements -->
+                    <Label text="Équipements" styleClass="form-label" GridPane.rowIndex="2" GridPane.valignment="TOP" />
+                    <TextField fx:id="equipement" promptText="Ex : 3D, Dolby Atmos, Laser 4K..." styleClass="form-champ" maxWidth="Infinity"
+                               GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                </GridPane>
+
+                <HBox alignment="CENTER_RIGHT" spacing="15.0">
+                    <Button text="Retour" styleClass="btn-retour" onAction="#retourConsultation" />
+                    <Button fx:id="btnAjouter" text="Ajouter la salle" styleClass="btn-creer" onAction="#ajouterSalle" />
+                </HBox>
+            </VBox>
+        </content>
+    </ScrollPane>
+</AnchorPane>

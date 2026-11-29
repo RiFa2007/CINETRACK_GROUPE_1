@@ -33,7 +33,7 @@ public class FilmServiceTest {
 
     @Test
     void unFilmAvecTitreNonNullEstAccepte() {
-        assertDoesNotThrow(() -> service.ajouterFilm(new Film("Un titre", "genre", 100, 1, "un synopsys", null)));
+        assertDoesNotThrow(() -> service.ajouterFilm(new Film(String.valueOf(Math.random()), "genre", 100, 1, "un synopsys", null)));
     }
 
     @Test

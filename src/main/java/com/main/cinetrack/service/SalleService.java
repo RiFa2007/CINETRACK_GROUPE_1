@@ -4,7 +4,9 @@ import java.util.Date;
 import java.util.List;
 
 import com.main.cinetrack.exception.CapaciteNegativeException;
+import com.main.cinetrack.exception.IdInvalideException;
 import com.main.cinetrack.exception.NomInvalideException;
+import com.main.cinetrack.exception.SalleIntrouvableException;
 import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.repository.ISalleRepository;
 import com.main.cinetrack.repository.ISeanceRepository;
@@ -24,7 +26,13 @@ public class SalleService  {
         salleRepository.supprimer(id);
     }
 
-    public void modifierSalle(Salle s) throws NomInvalideException,CapaciteNegativeException {
+    public void modifierSalle(Salle s) throws NomInvalideException,
+                                              CapaciteNegativeException,
+                                              IdInvalideException
+    {
+        if(s.getIdSalle() <= 0){
+            throw new IdInvalideException("L'id de la salle est invalide");
+        }
         valideSalle(s);
         salleRepository.modifier(s);
     }
@@ -34,11 +42,20 @@ public class SalleService  {
         salleRepository.ajouter(s);
     }
 
-    public void valideSalle(Salle s) throws NomInvalideException,CapaciteNegativeException{
-        if(s.getCapacite() < 0) {
+    public Salle recupereSalle(int id) throws SalleIntrouvableException
+    {
+        Salle salle =  salleRepository.findById(id);
+        if(salle == null){
+            throw  new SalleIntrouvableException("L'id de la salle est invalide");
+        }
+        return salle;
+    }
+
+    private void valideSalle(Salle s) throws NomInvalideException,CapaciteNegativeException{
+        if(s.getCapacite() < 0 ) {
             throw new CapaciteNegativeException("La capacité de la salle doit être strictement positive");
         }
-        if(s.getNom().isEmpty()){
+        if(s.getNom() == null || s.getNom().isEmpty() ){
             throw new NomInvalideException("Le nom de la salle ne doit pas être vide");
         }
     }
@@ -52,7 +69,4 @@ public class SalleService  {
         return  salleRepository.findAll();
     }
 
-     public boolean validerCapacite(int idSalle, int nombrePlaces) {
-         return false;
-    }
 }

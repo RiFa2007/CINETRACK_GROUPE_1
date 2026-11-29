@@ -1,6 +1,14 @@
 package com.main.cinetrack.controllers.FilmControllers;
 
+import com.main.cinetrack.database.DataBaseConnexion;
+import com.main.cinetrack.exception.DureeInvalideException;
+import com.main.cinetrack.exception.FilmException;
+import com.main.cinetrack.exception.GenreInvalideException;
+import com.main.cinetrack.exception.NoteInvalideException;
+import com.main.cinetrack.exception.TitreInvalideException;
 import com.main.cinetrack.model.Film;
+import com.main.cinetrack.repository.FilmRepository;
+import com.main.cinetrack.service.FilmService;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -12,21 +20,31 @@ import java.io.File;
 
 public class FilmFormController {
 
-    @FXML private TextField champTitre;
-    @FXML private TextArea champSynopsis;
-    @FXML private TextField champGenre;
-    @FXML private TextField champDuree;
-    @FXML private HBox boiteEtoiles;
-    @FXML private Label labelNote;
-    @FXML private HBox zoneImage;
-    @FXML private ImageView apercuImage;
-    @FXML private Label labelNomImage;
+    // ----- Éléments du FXML -----
+    @FXML
+    private TextField champTitre;
+    @FXML
+    private TextArea champSynopsis;
+    @FXML
+    private TextField champGenre;
+    @FXML
+    private TextField champDuree;
+    @FXML
+    private HBox boiteEtoiles;
+    @FXML
+    private Label labelNote;
+    @FXML
+    private HBox zoneImage;
+    @FXML
+    private ImageView apercuImage;
+    @FXML
+    private Label labelNomImage;
 
     private final Label[] etoiles = new Label[10]; // La note du film
     private int note = 0;
     private String cheminImage = null;
 
-
+    private final FilmService service = new FilmService(new FilmRepository(new DataBaseConnexion()));
 
     @FXML
     public void initialize() {
@@ -69,21 +87,37 @@ public class FilmFormController {
         String synopsis = champSynopsis.getText().trim();
 
         if (titre.isEmpty() || genre.isEmpty()) {
-            new Alert(Alert.AlertType.WARNING, "Le titre et le genre sont obligatoires.").show();
+            new Alert(Alert.AlertType.WARNING, "Le titre et le genre sont obligatoires.").showAndWait();
             return;
         }
 
-        int duree;
         try {
-            duree = Integer.parseInt(champDuree.getText().trim());
+            int duree = Integer.parseInt(champDuree.getText().trim());
+            Film film = new Film(0, titre, genre, duree, note, synopsis, cheminImage);
+            service.ajouterFilm(film);
+            new Alert(Alert.AlertType.INFORMATION, "Film ajouté avec succès.").showAndWait();
+            clearInputs();
         } catch (NumberFormatException e) {
-            new Alert(Alert.AlertType.WARNING, "La durée doit être un nombre entier.").show();
-            return;
+            new Alert(Alert.AlertType.WARNING, "La durée doit être un nombre entier.").showAndWait();
+        } catch (TitreInvalideException e) {
+            new Alert(Alert.AlertType.WARNING, "Le titre est invalide.").showAndWait();
+        } catch (DureeInvalideException e) {
+            new Alert(Alert.AlertType.WARNING, "La durée doit être supérieure à 0.").showAndWait();
+        } catch (NoteInvalideException e) {
+            new Alert(Alert.AlertType.WARNING, "La note doit être comprise entre 0 et 10.").showAndWait();
+        } catch (GenreInvalideException e) {
+            new Alert(Alert.AlertType.WARNING, "Le genre est invalide.").showAndWait();
+        } catch (FilmException e) {
+            // Autres cas : film invalide ou titre déjà existant
+            new Alert(Alert.AlertType.WARNING, e.getMessage()).showAndWait();
         }
+    }
 
-        Film film = new Film(0, titre, genre, duree, note, synopsis, cheminImage);
-
-        // TODO : appeler votre DAO pour enregistrer le film en base
-        System.out.println("Film créé : " + film.getTitre());
+    public void clearInputs() {
+        champTitre.clear();
+        champSynopsis.clear();
+        champDuree.clear();
+        champGenre.clear();
+        definirNote(0);
     }
 }

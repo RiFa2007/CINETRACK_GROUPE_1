@@ -1,16 +1,59 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.ChoiceBox?>
-<?import javafx.scene.control.DatePicker?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<!-- Le diagramme indique "FormContainer" sans type : non ajouté (le conteneur racine pourrait en tenir lieu) -->
-<!-- Heure devrait être un TimePicker et nb_place_disponible un NumberTextField (non standard en JavaFX) : TextField utilisé en attendant -->
-<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
-    <ChoiceBox fx:id="Film"/>
-    <ChoiceBox fx:id="Salle"/>
-    <DatePicker fx:id="Date"/>
-    <TextField fx:id="Heure"/>
-    <TextField fx:id="nb_place_disponible"/>
-</VBox>
+<AnchorPane styleClass="form-root" prefHeight="583.0" prefWidth="676.0"
+            xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@../../css/form.css, @../../css/salle.css"
+            fx:controller="com.main.cinetrack.controllers.SeanceControllers.SeanceFromController">
+
+    <ScrollPane styleClass="form-scroll" fitToWidth="true" hbarPolicy="NEVER"
+                AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+                AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+        <content>
+            <VBox spacing="18.0">
+                <padding>
+                    <Insets bottom="40.0" left="50.0" right="50.0" top="40.0" />
+                </padding>
+
+                <Label text="Ajouter une séance" styleClass="form-titre" />
+                <Label text="Planifiez une nouvelle séance en choisissant un film, une salle, une date et une heure"
+                       styleClass="form-sous-titre" wrapText="true" />
+
+                <GridPane hgap="30.0" vgap="16.0">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="140.0" prefWidth="175.0" hgrow="NEVER" />
+                        <ColumnConstraints hgrow="ALWAYS" minWidth="100.0" />
+                    </columnConstraints>
+
+                    <Label text="Film" styleClass="form-label" GridPane.rowIndex="0" GridPane.valignment="TOP" />
+                    <ChoiceBox fx:id="Film" styleClass="form-champ" maxWidth="Infinity"
+                               GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                    <Label text="Salle" styleClass="form-label" GridPane.rowIndex="1" GridPane.valignment="TOP" />
+                    <ChoiceBox fx:id="Salle" styleClass="form-champ" maxWidth="Infinity"
+                               GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                    <Label text="Date de séance" styleClass="form-label" GridPane.rowIndex="2" GridPane.valignment="TOP" />
+                    <DatePicker fx:id="Date" styleClass="form-champ" maxWidth="Infinity"
+                                GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                    <Label text="Heure (HH:mm)" styleClass="form-label" GridPane.rowIndex="3" GridPane.valignment="TOP" />
+                    <TextField fx:id="Heure" promptText="Ex : 18:30" styleClass="form-champ" maxWidth="Infinity"
+                               GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                    <Label text="Places disponibles" styleClass="form-label" GridPane.rowIndex="4" GridPane.valignment="TOP" />
+                    <TextField fx:id="nb_place_disponible" promptText="Ex : 120" styleClass="form-champ" maxWidth="Infinity"
+                               GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                </GridPane>
+
+                <HBox alignment="CENTER_RIGHT" spacing="15.0">
+                    <Button text="Retour" styleClass="btn-retour" onAction="#retourConsultation" />
+                    <Button text="Ajouter la séance" styleClass="btn-creer" onAction="#Ajouter" />
+                </HBox>
+            </VBox>
+        </content>
+    </ScrollPane>
+</AnchorPane>

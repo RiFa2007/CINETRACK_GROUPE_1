@@ -10,6 +10,7 @@ public class Seance {
     private String heure;
     private int placesDispo;
     private String titreFilm;
+    private String nomSalle;
     // 1. Constructeur vide
     public Seance() {}//pour creer un objet vierge
  
@@ -62,7 +63,11 @@ public class Seance {
     public String getTitre() { return titreFilm; }
     public void setTitre(String titreFilm) { this.titreFilm = titreFilm; }
 
+    public String getNomSalle() { return nomSalle; }
+    public void setNomSalle(String nomSalle) { this.nomSalle = nomSalle; }
+
     public int getNote() { return note; }
+    public void setNote(int note) { this.note = note; }
     public void note(int note) { this.note = note; }
 
 

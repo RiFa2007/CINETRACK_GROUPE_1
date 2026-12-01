@@ -2,6 +2,7 @@ package com.main.cinetrack.service;
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import com.main.cinetrack.model.Seance;
 import com.main.cinetrack.repository.ISeanceRepository;
 
@@ -11,6 +12,10 @@ public class SeanceService{
 
     public SeanceService(ISeanceRepository seanceRepository) {
         this.seanceRepository = seanceRepository;
+    }
+
+    public List<Seance> listerSeances() {
+        return seanceRepository.findAll();
     }
 
     public Seance planifierSeance(int duree, Date date, Date heure) {

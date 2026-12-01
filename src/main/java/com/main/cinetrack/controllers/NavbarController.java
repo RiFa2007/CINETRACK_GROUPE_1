@@ -20,7 +20,11 @@ public class NavbarController {
         }
     }
     public void goSeance(){
-
+        try {
+            MainController.changePage("Seance/SeanceConsultation");
+        }catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
     }
     public void goSalle(){
         try {

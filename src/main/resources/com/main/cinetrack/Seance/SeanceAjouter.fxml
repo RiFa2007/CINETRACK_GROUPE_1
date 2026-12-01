@@ -1,16 +1,99 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.control.ChoiceBox?>
-<?import javafx.scene.control.DatePicker?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<!-- Le diagramme indique "FormContainer" sans type : non ajouté (le conteneur racine pourrait en tenir lieu) -->
-<!-- Heure devrait être un TimePicker et nb_place_disponible un NumberTextField (non standard en JavaFX) : TextField utilisé en attendant -->
-<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml">
-    <ChoiceBox fx:id="Film"/>
-    <ChoiceBox fx:id="Salle"/>
-    <DatePicker fx:id="Date"/>
-    <TextField fx:id="Heure"/>
-    <TextField fx:id="nb_place_disponible"/>
-</VBox>
+<!-- Page "Séance"  -->
+<AnchorPane styleClass="form-root" prefHeight="583.0" prefWidth="676.0"
+            xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@../../css/films.css, @../../css/form.css, @../../css/seance.css"
+            fx:controller="com.main.cinetrack.controllers.SeanceControllers.SeanceFromController">
+
+    <ScrollPane styleClass="form-scroll" fitToWidth="true" hbarPolicy="NEVER"
+                AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+                AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+        <content>
+            <VBox spacing="40.0">
+                <padding>
+                    <Insets bottom="30.0" left="30.0" right="30.0" top="30.0"/>
+                </padding>
+
+                <!-- Barre de recherche et  bouton filtre  -->
+                <HBox alignment="CENTER_LEFT" spacing="15.0">
+                    <children>
+                        <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8.0" HBox.hgrow="ALWAYS">
+                            <children>
+                                <Region styleClass="icon-search"/>
+                                <TextField styleClass="search-field" HBox.hgrow="ALWAYS"/>
+                            </children>
+                        </HBox>
+                        <Button styleClass="btn-filtre">
+                            <graphic>
+                                <Region styleClass="icon-filtre"/>
+                            </graphic>
+                        </Button>
+                        <Region styleClass="icon-menu"/>
+                    </children>
+                </HBox>
+
+                <!-- Carte du formulaire -->
+                <VBox styleClass="seance-card" spacing="14.0">
+                    <children>
+                        <Label text="Créer une séance" styleClass="seance-form-titre"/>
+                        <Label text="Remplissez les informations ci-dessous pour ajouter une nouvelle séance."
+                               styleClass="seance-form-sous-titre" wrapText="true"/>
+
+                        <GridPane hgap="20.0" vgap="12.0">
+                            <columnConstraints>
+                                <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+                                <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0"/>
+                            </columnConstraints>
+
+                            <!-- Ligne 0 : date / heure -->
+                            <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label text="Date de la séance" styleClass="seance-label"/>
+                                <DatePicker fx:id="Date" promptText="12/10/2026" styleClass="form-champ"
+                                            maxWidth="Infinity"/>
+                                <Label text="Sélectionnez la date de la séance" styleClass="seance-aide"/>
+                            </VBox>
+                            <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label text="Heure de la séance" styleClass="seance-label"/>
+                                <HBox styleClass="form-champ, champ-heure" spacing="8.0" alignment="CENTER_LEFT">
+                                    <Region styleClass="icon-horloge"/>
+                                    <TextField fx:id="Heure" promptText="20:30" HBox.hgrow="ALWAYS"/>
+                                </HBox>
+                                <Label text="Format HH:mm" styleClass="seance-aide"/>
+                            </VBox>
+
+                            <!-- Ligne 1 : film / salle -->
+                            <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Label text="Film" styleClass="seance-label"/>
+                                <ChoiceBox fx:id="Film" styleClass="form-champ" maxWidth="Infinity"/>
+                                <Label text="Sélectionnez le titre du film" styleClass="seance-aide"/>
+                            </VBox>
+                            <VBox spacing="4.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Label text="Salle" styleClass="seance-label"/>
+                                <ChoiceBox fx:id="Salle" styleClass="form-champ" maxWidth="Infinity"/>
+                                <Label text="Sélectionnez l'identifiant de la salle" styleClass="seance-aide"/>
+                            </VBox>
+
+                            <!-- Ligne 2 : places disponibles (pleine largeur) -->
+                            <VBox spacing="4.0" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="2">
+                                <Label text="Places disponibles" styleClass="seance-label"/>
+                                <TextField fx:id="nb_place_disponible" promptText="42" styleClass="form-champ"
+                                           maxWidth="Infinity"/>
+                                <Label text="Nombre de places disponibles pour la séance" styleClass="seance-aide"/>
+                            </VBox>
+                        </GridPane>
+
+                        <HBox alignment="CENTER_RIGHT">
+                            <Button fx:id="btnCreer" text="Créer la séance" styleClass="btn-creer-seance"
+                                    onAction="#Ajouter"/>
+                        </HBox>
+                    </children>
+                </VBox>
+            </VBox>
+        </content>
+    </ScrollPane>
+</AnchorPane>

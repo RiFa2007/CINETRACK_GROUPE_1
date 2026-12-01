@@ -15,7 +15,7 @@ public interface IFilmRepository {
 
     List<Film> findAll();
 
-    List<Film> filtrerFilms(String filtre);
+    List<Film> rechercher_titre(String titre);
 
     List<Film> rechercher_genre(String genre);
 }

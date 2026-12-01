@@ -137,17 +137,9 @@ public class FilmRepository implements IFilmRepository {
             throw new DaoException("Lecture du catalogue impossible", e);
         }
     }
-<<<<<<< HEAD
     @Override
     public List<Film> rechercher_titre(String titre) {
         String motif = "%" + (titre == null ? "" : titre.trim().toLowerCase()) + "%";
-=======
-
-    public List<Film> rechercher(String texte, String genre) {
-        String motif = "%" + (texte == null ? "" : texte.trim().toLowerCase()) + "%";
-        String genreFiltre = (genre == null ? "" : genre.trim().toLowerCase());
->>>>>>> 9e79f804ec78fc5c3582f47564e97175266708be
-
         List<Film> films = new ArrayList<>();
 
         try (Connection cn = db.getConnection();

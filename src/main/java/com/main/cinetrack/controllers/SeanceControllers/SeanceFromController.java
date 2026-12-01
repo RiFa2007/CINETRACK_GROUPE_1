@@ -46,12 +46,12 @@ public class SeanceFromController {
 
         // TODO : remplir Film et Salle depuis FilmService / SalleService quand les listes seront reliées
         if (seanceAModifier != null) {
-            Film.getItems().add(seanceAModifier.getTitre());
-            Film.setValue(seanceAModifier.getTitre());
-            Salle.getItems().add("Salle " + seanceAModifier.getIdSalle());
-            Salle.setValue("Salle " + seanceAModifier.getIdSalle());
-            Date.setValue(versLocalDate(seanceAModifier.getDateSeance()));
-            Heure.setText(seanceAModifier.getHeure());
+            Film.getItems().add(seanceAModifier.getFilm().getTitre());
+            Film.setValue(seanceAModifier.getFilm().getTitre());
+            Salle.getItems().add("Salle " + seanceAModifier.getSalle().getIdSalle());
+            Salle.setValue("Salle " + seanceAModifier.getSalle().getIdSalle());
+            Date.setValue(seanceAModifier.getDateSeance());
+            Heure.setText(String.valueOf(seanceAModifier.getHeure()));
             nb_place_disponible.setText(String.valueOf(seanceAModifier.getPlacesDispo()));
         }
     }

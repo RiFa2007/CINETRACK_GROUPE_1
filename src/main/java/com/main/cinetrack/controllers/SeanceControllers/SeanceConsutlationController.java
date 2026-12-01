@@ -3,9 +3,13 @@ package com.main.cinetrack.controllers.SeanceControllers;
 import com.main.cinetrack.controllers.MainController;
 import com.main.cinetrack.database.DataBaseConnexion;
 import com.main.cinetrack.enums.FiltreSeance;
+import com.main.cinetrack.model.Film;
+import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.model.Seance;
 import com.main.cinetrack.repository.SeanceRepository;
 import com.main.cinetrack.service.SeanceService;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -14,6 +18,7 @@ import javafx.scene.layout.HBox;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -33,7 +38,7 @@ public class SeanceConsutlationController {
     @FXML
     private TableColumn<Seance, Integer> colloneSalle;
     @FXML
-    private TableColumn<Seance, String> colloneDate;
+    private TableColumn<Seance, LocalDate> colloneDate;
     @FXML
     private TableColumn<Seance, Integer> colloneNbPlaces;
     @FXML
@@ -82,11 +87,20 @@ public class SeanceConsutlationController {
     }
 
     private void configurerColonnes() {
-        colloneId.setCellValueFactory(new PropertyValueFactory<>("idSeance"));
-        colloneFilm.setCellValueFactory(new PropertyValueFactory<>("titre"));
-        colloneSalle.setCellValueFactory(new PropertyValueFactory<>("idSalle"));
-        colloneDate.setCellValueFactory(new PropertyValueFactory<>("dateSeance"));
-        colloneNbPlaces.setCellValueFactory(new PropertyValueFactory<>("placesDispo"));
+        colloneId.setCellValueFactory(cd ->
+                new ReadOnlyObjectWrapper<>(cd.getValue().getIdSeance()));
+
+        colloneFilm.setCellValueFactory(cd ->
+                new ReadOnlyStringWrapper(cd.getValue().getFilm().getTitre()));
+
+        colloneSalle.setCellValueFactory(cd ->
+                new ReadOnlyObjectWrapper<>(cd.getValue().getSalle().getIdSalle()));
+
+        colloneDate.setCellValueFactory(cd ->
+                new ReadOnlyObjectWrapper<>(cd.getValue().getDateSeance()));
+
+        colloneNbPlaces.setCellValueFactory(cd ->
+                new ReadOnlyObjectWrapper<>(cd.getValue().getPlacesDispo()));
 
         colloneSalle.setCellFactory(col -> new TableCell<>() {
             @Override
@@ -98,16 +112,20 @@ public class SeanceConsutlationController {
 
         colloneDate.setCellFactory(col -> new TableCell<>() {
             @Override
-            protected void updateItem(String date, boolean empty) {
+            protected void updateItem(LocalDate date, boolean empty) {
                 super.updateItem(date, empty);
-                LocalDate d = empty ? null : versLocalDate(date);
-                setText(empty ? null : (d != null ? d.format(FORMAT_AFFICHAGE) : date));
+                setText(empty || date == null ? null : date.format(FORMAT_AFFICHAGE));
             }
         });
 
+        // Pas de tri sur les colonnes de boutons
+        colloneModifier.setSortable(false);
+        colloneSupprimer.setSortable(false);
+
+        ListSeance.setPlaceholder(new Label("Aucune séance"));
+
         ajouterAction();
     }
-
     /** Ajoute les boutons « Modifier » et « Supprimer » dans leurs colonnes. */
     public void ajouterAction() {
         colloneModifier.setCellFactory(col -> new TableCell<>() {
@@ -150,12 +168,29 @@ public class SeanceConsutlationController {
 
         // Repository pas encore implémenté : données de la maquette Figma pour l'affichage
         if (toutesLesSeances.isEmpty()) {
-            toutesLesSeances.add(new Seance(6, "Top Gun : Maverick", 1, "12/10/2026", "20:30", 42));
-            toutesLesSeances.add(new Seance(5, "Oppenheimer", 2, "13/10/2026", "18:00", 18));
-            toutesLesSeances.add(new Seance(4, "Barbie", 3, "14/10/2026", "15:00", 2));
-            toutesLesSeances.add(new Seance(3, "Killers of the Flower Moon", 4, "15/10/2026", "21:00", 12));
-            toutesLesSeances.add(new Seance(2, "Dune : Part Two", 5, "16/10/2026", "19:30", 31));
-            toutesLesSeances.add(new Seance(1, "The Zone of Interest", 6, "17/10/2026", "17:00", 5));
+        // Salles (nom, capacité, équipement) : valeurs à compléter
+            Salle salle1 = new Salle("Salle 1", 0, null);
+            Salle salle2 = new Salle("Salle 2", 0, null);
+            Salle salle3 = new Salle("Salle 3", 0, null);
+            Salle salle4 = new Salle("Salle 4", 0, null);
+            Salle salle5 = new Salle("Salle 5", 0, null);
+            Salle salle6 = new Salle("Salle 6", 0, null);
+
+        // Films (titre, genre, durée, note, synopsis, null) : valeurs à compléter
+            Film topGun      = new Film("Top Gun : Maverick", "", 0, 0, "", null);
+            Film oppenheimer = new Film("Oppenheimer", "", 0, 0, "", null);
+            Film barbie      = new Film("Barbie", "", 0, 0, "", null);
+            Film killers     = new Film("Killers of the Flower Moon", "", 0, 0, "", null);
+            Film dune        = new Film("Dune : Part Two", "", 0, 0, "", null);
+            Film zone        = new Film("The Zone of Interest", "", 0, 0, "", null);
+
+        // Séances (id, salle, film, date, heure, placesDispo)
+            toutesLesSeances.add(new Seance(6, salle1, topGun,      LocalDate.of(2026, 10, 12), LocalTime.of(20, 30), 42));
+            toutesLesSeances.add(new Seance(5, salle2, oppenheimer, LocalDate.of(2026, 10, 13), LocalTime.of(18, 0),  18));
+            toutesLesSeances.add(new Seance(4, salle3, barbie,      LocalDate.of(2026, 10, 14), LocalTime.of(15, 0),  2));
+            toutesLesSeances.add(new Seance(3, salle4, killers,     LocalDate.of(2026, 10, 15), LocalTime.of(21, 0),  12));
+            toutesLesSeances.add(new Seance(2, salle5, dune,        LocalDate.of(2026, 10, 16), LocalTime.of(19, 30), 31));
+            toutesLesSeances.add(new Seance(1, salle6, zone,        LocalDate.of(2026, 10, 17), LocalTime.of(17, 0),  5));
         }
         recherche();
     }
@@ -175,7 +210,7 @@ public class SeanceConsutlationController {
 
     private boolean correspond(Seance s, FiltreSeance filtre, String texte, LocalDate dateChoisie) {
         if (filtre != FiltreSeance.DATE) return true;
-        LocalDate d = versLocalDate(s.getDateSeance());
+        LocalDate d = s.getDateSeance();
         if (dateChoisie != null && !dateChoisie.equals(d)) return false;
         if (!texte.isEmpty()) {
             String affichee = d != null ? d.format(FORMAT_AFFICHAGE) : String.valueOf(s.getDateSeance());
@@ -230,7 +265,7 @@ public class SeanceConsutlationController {
     private void supprimerSeance(Seance seance) {
         if (seance == null) return;
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
-                "Voulez-vous vraiment supprimer la séance de \"" + seance.getTitre() + "\" ?",
+                "Voulez-vous vraiment supprimer la séance de \"" + seance.getFilm().getGenre() + "\" ?",
                 ButtonType.YES, ButtonType.NO);
         confirmation.setTitle("Confirmation de suppression");
         confirmation.setHeaderText(null);

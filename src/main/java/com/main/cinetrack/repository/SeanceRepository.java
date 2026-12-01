@@ -49,19 +49,17 @@ public class SeanceRepository implements ISeanceRepository {
 
     @Override
     public void modifier(Seance seance) {
-        // WHERE ajouté : sans lui, TOUTES les séances étaient modifiées
-        String sql = "UPDATE seances SET idSalle = ?, idFilm = ?, dateSeance = ?, heure = ?, placesDispo = ? " +
+        String sql = "UPDATE seances SET idFilm = ?, dateSeance = ?, heure = ?, placesDispo = ? " +
                 "WHERE idSeance = ?";
 
         try (Connection connection = db.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
 
-            stmt.setInt(1, seance.getSalle().getIdSalle());
-            stmt.setInt(2, seance.getFilm().getIdFilm());
-            stmt.setDate(3, Date.valueOf(seance.getDateSeance()));
-            stmt.setTime(4, Time.valueOf(seance.getHeure()));
-            stmt.setInt(5, seance.getPlacesDispo());
-            stmt.setInt(6, seance.getIdSeance());
+            stmt.setInt(1, seance.getFilm().getIdFilm());
+            stmt.setDate(2, Date.valueOf(seance.getDateSeance()));
+            stmt.setTime(3, Time.valueOf(seance.getHeure()));
+            stmt.setInt(4, seance.getPlacesDispo());
+            stmt.setInt(5, seance.getIdSeance());
 
             stmt.executeUpdate();
 
@@ -84,6 +82,50 @@ public class SeanceRepository implements ISeanceRepository {
             throw new DaoException("La base de donnée ne répond pas", e);
         }
     }
+
+    @Override
+    public List<Seance> findByDate(String date) {
+        List<Seance> liste = new ArrayList<>();
+        String sql =SQL_INSERT +
+                "WHERE TO_CHAR(dateseance, 'YYYY-MM-DD') ILIKE ? ORDER BY heure";
+
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            // ✅ Conversion String → java.sql.Date
+            ps.setString(1, "%"+ date+ "%");
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    liste.add(mapperSeance(rs));
+                }
+            }
+
+        } catch (Exception e) {
+            throw new DaoException("Aucune seance pour cette date",e);
+        }
+        return liste;
+    }
+
+    @Override
+    public List<Seance> troisProchaineSeance() {
+        List<Seance> liste = new ArrayList<>();
+
+        String sql = SQL_INSERT+
+                "WHERE dateseance > NOW() " +
+                "ORDER BY dateseance ASC LIMIT 3";
+        try (Connection c = db.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ResultSet rs = ps.executeQuery();
+            while(rs.next()) {
+                liste.add(mapperSeance(rs));
+            }
+            return liste;
+        } catch (Exception e) {
+            throw new DaoException("Aucune seance programée",e);
+        }
+    }
+
 
     @Override
     public Seance findById(int id) {

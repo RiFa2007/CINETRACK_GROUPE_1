@@ -15,4 +15,8 @@ public interface ISeanceRepository {
     Seance findById(int id);
 
     List<Seance> findAll();
+
+    List<Seance> findByDate(String date);
+
+    List<Seance> troisProchaineSeance();
 }

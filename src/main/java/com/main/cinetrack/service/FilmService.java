@@ -4,13 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.main.cinetrack.enums.FiltreFilm;
-import com.main.cinetrack.exception.DureeInvalideException;
 import com.main.cinetrack.exception.FilmDejaExistantException;
-import com.main.cinetrack.exception.FilmIntrouvableException;
+import com.main.cinetrack.exception.FilmException;
 import com.main.cinetrack.exception.FilmInvalideException;
-import com.main.cinetrack.exception.GenreInvalideException;
-import com.main.cinetrack.exception.NoteInvalideException;
-import com.main.cinetrack.exception.TitreInvalideException;
+import com.main.cinetrack.exception.FilmNotFoundException;
 import com.main.cinetrack.model.Film;
 import com.main.cinetrack.repository.IFilmRepository;
 
@@ -27,98 +24,207 @@ public class FilmService {
     }
 
     // ------------------------------------------------------------------
-    // Validation
+    // Création / modification / suppression
     // ------------------------------------------------------------------
 
-    /** Vérifie les champs obligatoires et les valeurs autorisées. */
-    private void validerFilm(Film film) throws FilmInvalideException {
+    /**
+     * Vérifie qu'un film peut être ajouté : données valides et titre non déjà utilisé.
+     *
+     * @return {@code true} si le film peut être ajouté
+     * @throws FilmInvalideException      si une donnée est invalide
+     * @throws FilmDejaExistantException  si le titre existe déjà
+     */
+    public boolean verifierAjoutFilm(Film film) {
+        valider(film);
+        if (titreDejaUtilise(film.getTitre(), AUCUN_ID)) {
+            throw new FilmDejaExistantException(film.getTitre().trim());
+        }
+        return true;
+    }
+
+    /**
+     * Ajoute un film après validation.
+     *
+     * @throws FilmInvalideException     si une donnée est invalide
+     * @throws FilmDejaExistantException si le titre existe déjà
+     * @throws FilmException             en cas d'erreur d'accès aux données
+     */
+    public void ajouterFilm(Film film) {
+        verifierAjoutFilm(film);
+        nettoyer(film);
+        accesVoid(() -> filmRepository.ajouter(film));
+    }
+
+    /**
+     * Modifie un film existant après validation.
+     *
+     * @throws FilmInvalideException     si une donnée est invalide
+     * @throws FilmNotFoundException     si le film n'existe pas
+     * @throws FilmDejaExistantException si le titre est pris par un AUTRE film
+     * @throws FilmException             en cas d'erreur d'accès aux données
+     */
+    public void modifierFilm(Film film) {
+        valider(film);
+        getFilmById(film.getIdFilm());
+        if (titreDejaUtilise(film.getTitre(), film.getIdFilm())) {
+            throw new FilmDejaExistantException(film.getTitre().trim());
+        }
+        nettoyer(film);
+        accesVoid(() -> filmRepository.modifier(film));
+    }
+
+    /**
+     * Supprime un film.
+     *
+     * @return {@code true} si le film a été supprimé
+     * @throws FilmNotFoundException si le film n'existe pas
+     * @throws FilmException         en cas d'erreur d'accès aux données
+     *                               (par exemple film encore lié à des séances)
+     */
+    public boolean supprimerFilm(int idFilm) {
+        getFilmById(idFilm);
+        accesVoid(() -> filmRepository.supprimer(idFilm));
+        return true;
+    }
+
+    // ------------------------------------------------------------------
+    // Consultation
+    // ------------------------------------------------------------------
+
+    /** @throws FilmNotFoundException si le film n'existe pas */
+    public Film getFilmById(int idFilm) {
+        Film film = acces(() -> filmRepository.findById(idFilm));
         if (film == null) {
-            throw new FilmInvalideException("Le film ne doit pas être null.");
-        }
-        if (film.getTitre() == null || film.getTitre().trim().isEmpty()) {
-            throw new TitreInvalideException("Le titre du film est obligatoire.");
-        }
-        if (film.getGenre() == null || film.getGenre().trim().isEmpty()) {
-            throw new GenreInvalideException("Le genre du film est obligatoire.");
-        }
-        if (film.getDuree() <= 0) {
-            throw new DureeInvalideException("La durée doit être supérieure à 0.");
-        }
-        if (film.getNote() < 0 || film.getNote() > 10) {
-            throw new NoteInvalideException("La note doit être comprise entre 0 et 10.");
-        }
-    }
-
-    /** Vrai si un AUTRE film (id différent) possède déjà ce titre. */
-    private boolean titreDejaPris(String titre, int idFilm) {
-        for (Film f : filmRepository.findAll()) {
-            if (f.getIdFilm() != idFilm && f.getTitre().trim().equalsIgnoreCase(titre.trim())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    // ------------------------------------------------------------------
-    // CRUD
-    // ------------------------------------------------------------------
-
-    public void ajouterFilm(Film film) throws FilmInvalideException, FilmDejaExistantException {
-        validerFilm(film);
-        if (titreDejaPris(film.getTitre(), 0)) {
-            throw new FilmDejaExistantException("Ce titre existe déjà : " + film.getTitre().trim());
-        }
-        filmRepository.ajouter(film);
-    }
-
-    public void modifierFilm(Film film)
-            throws FilmInvalideException, FilmIntrouvableException, FilmDejaExistantException {
-        validerFilm(film);
-        getFilmById(film.getIdFilm()); // vérifie que le film existe
-        if (titreDejaPris(film.getTitre(), film.getIdFilm())) {
-            throw new FilmDejaExistantException("Un autre film possède déjà ce titre.");
-        }
-        filmRepository.modifier(film);
-    }
-
-    public void supprimerFilm(int id) throws FilmIntrouvableException {
-        getFilmById(id); // vérifie que le film existe
-        filmRepository.supprimer(id);
-    }
-
-    public Film getFilmById(int id) throws FilmIntrouvableException {
-        if (id <= 0) {
-            throw new FilmIntrouvableException("Identifiant invalide : " + id);
-        }
-        Film film = filmRepository.findById(id);
-        if (film == null) {
-            throw new FilmIntrouvableException("Film introuvable pour l'id " + id);
+            throw new FilmNotFoundException(idFilm);
         }
         return film;
     }
 
-    // ------------------------------------------------------------------
-    // Lecture et recherche
-    // ------------------------------------------------------------------
-
+    /** @return tous les films du catalogue (liste vide s'il n'y en a aucun) */
     public List<Film> listeFilm() {
-        return filmRepository.findAll();
+        List<Film> films = acces(filmRepository::findAll);
+        return films == null ? new ArrayList<>() : films;
     }
 
-    /** Recherche simple par titre ou par genre (contient, sans tenir compte de la casse). */
-    public List<Film> rechercherFilm(FiltreFilm filtre, String valeur) {
-        if (valeur == null || valeur.trim().isEmpty()) {
-            return listeFilm();
-        }
-        String recherche = valeur.trim().toLowerCase();
-        List<Film> resultat = new ArrayList<>();
+    /** @return {@code true} si le catalogue contient au moins un film */
+    public boolean verifierListefilm() {
+        return !listeFilm().isEmpty();
+    }
 
-        for (Film f : listeFilm()) {
-            String texte = (filtre == FiltreFilm.GENRE) ? f.getGenre() : f.getTitre();
-            if (texte != null && texte.toLowerCase().contains(recherche)) {
-                resultat.add(f);
-            }
+    // ------------------------------------------------------------------
+    // Recherche
+    // ------------------------------------------------------------------
+
+    /**
+     * Recherche par UN critère (celui du ChoiceBox : titre ou genre).
+     * La recherche ignore la casse et les accents ; une valeur vide renvoie tout le catalogue.
+     */
+    public List<Film> rechercherFilms(FiltreFilm filtre, String valeur) {
+        if (filtre == null) {
+            throw new FilmInvalideException("Choisissez un critère de recherche");
         }
-        return resultat;
+        switch (filtre) {
+            case TITRE: return rechercherMulticritere(valeur, null);
+            case GENRE: return rechercherMulticritere(null, valeur);
+            default:    throw new FilmInvalideException("Critère de recherche inconnu : " + filtre);
+        }
+    }
+
+    /**
+     * Recherche multicritère : tous les critères renseignés doivent correspondre (ET logique).
+     * Un critère {@code null} ou vide est ignoré.
+     */
+    public List<Film> rechercherMulticritere(String titre, String genre) {
+        String titreRecherche = normaliser(titre);
+        String genreRecherche = normaliser(genre);
+        return listeFilm().stream()
+                .filter(f -> normaliser(f.getTitre()).contains(titreRecherche))
+                .filter(f -> normaliser(f.getGenre()).contains(genreRecherche))
+                .collect(Collectors.toList());
+    }
+
+    // ------------------------------------------------------------------
+    // Méthodes privées
+    // ------------------------------------------------------------------
+
+    /** Valide les champs d'un film. Lève FilmInvalideException avec un message explicite. */
+    private void valider(Film film) {
+        if (film == null) {
+            throw new FilmInvalideException("Le film est obligatoire");
+        }
+        if (estVide(film.getTitre())) {
+            throw new FilmInvalideException("Le titre est obligatoire");
+        }
+        if (film.getTitre().trim().length() > TITRE_MAX) {
+            throw new FilmInvalideException("Le titre ne doit pas dépasser " + TITRE_MAX + " caractères");
+        }
+        if (estVide(film.getGenre())) {
+            throw new FilmInvalideException("Le genre est obligatoire");
+        }
+        if (film.getGenre().trim().length() > GENRE_MAX) {
+            throw new FilmInvalideException("Le genre ne doit pas dépasser " + GENRE_MAX + " caractères");
+        }
+        if (film.getDuree() <= 0) {
+            throw new FilmInvalideException("La durée doit être supérieure à 0 minute");
+        }
+        if (film.getDuree() > DUREE_MAX) {
+            throw new FilmInvalideException("La durée ne doit pas dépasser " + DUREE_MAX + " minutes");
+        }
+        double note = film.getNote();
+        if (Double.isNaN(note) || note < NOTE_MIN || note > NOTE_MAX) {
+            throw new FilmInvalideException("La note doit être comprise entre 0 et 10");
+        }
+        if (film.getSynopsis() != null && film.getSynopsis().length() > SYNOPSIS_MAX) {
+            throw new FilmInvalideException("Le synopsis ne doit pas dépasser " + SYNOPSIS_MAX + " caractères");
+        }
+    }
+
+    /** Retire les espaces superflus avant l'enregistrement. */
+    private void nettoyer(Film film) {
+        film.setTitre(film.getTitre().trim());
+        film.setGenre(film.getGenre().trim());
+    }
+
+    /** @return true si un film AUTRE que {@code idAIgnorer} porte déjà ce titre (casse/accents ignorés) */
+    private boolean titreDejaUtilise(String titre, int idAIgnorer) {
+        String recherche = normaliser(titre);
+        return listeFilm().stream()
+                .anyMatch(f -> f.getIdFilm() != idAIgnorer && normaliser(f.getTitre()).equals(recherche));
+    }
+
+    private boolean estVide(String texte) {
+        return texte == null || texte.trim().isEmpty();
+    }
+
+    /** Minuscules, sans accents, sans espaces autour : « Amélie » et « amelie » deviennent égaux. */
+    private String normaliser(String texte) {
+        if (texte == null) {
+            return "";
+        }
+        String sansAccents = Normalizer.normalize(texte.trim(), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        return sansAccents.toLowerCase();
+    }
+
+    /**
+     * Exécute un accès au repository : les FilmException passent telles quelles,
+     * toute autre erreur (SQL, repository pas encore implémenté…) est convertie en FilmException
+     * pour que l'application ne plante jamais.
+     */
+    private <T> T acces(Supplier<T> action) {
+        try {
+            return action.get();
+        } catch (FilmException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw new FilmException("Erreur d'accès aux données des films : " + e.getMessage(), e);
+        }
+    }
+
+    private void accesVoid(Runnable action) {
+        acces(() -> {
+            action.run();
+            return null;
+        });
     }
 }

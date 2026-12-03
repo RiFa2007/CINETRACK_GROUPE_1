@@ -3,6 +3,8 @@ package com.main.cinetrack.controllers.SeanceControllers;
 import com.main.cinetrack.controllers.MainController;
 import com.main.cinetrack.database.DataBaseConnexion;
 import com.main.cinetrack.exception.DaoException;
+import com.main.cinetrack.exception.FilmIntrouvableException;
+import com.main.cinetrack.exception.SalleIntrouvableException;
 import com.main.cinetrack.exception.SalleOccupeeException;
 import com.main.cinetrack.exception.SeanceInvalideException;
 import com.main.cinetrack.model.Film;
@@ -54,7 +56,7 @@ public class SeanceFromController {
     public void initialize() {
         try {
             DataBaseConnexion db = new DataBaseConnexion();
-            seanceService = new SeanceService(new SeanceRepository(db));
+            seanceService = new SeanceService(new SeanceRepository(db), new FilmRepository(db), new SalleRepository(db));
             filmService = new FilmService(new FilmRepository(db));
             salleService = new SalleService(new SalleRepository(db), new SeanceRepository(db));
         } catch (Exception e) {
@@ -184,7 +186,8 @@ public class SeanceFromController {
 
         try {
             seanceService.ajouterSeance(nouvelleSeance);
-        } catch (SeanceInvalideException | SalleOccupeeException e) {
+        } catch (SeanceInvalideException | SalleOccupeeException
+                | FilmIntrouvableException | SalleIntrouvableException e) {
             new Alert(Alert.AlertType.WARNING, e.getMessage()).showAndWait();
             return;
         } catch (DaoException | java.sql.SQLException | ClassNotFoundException e) {

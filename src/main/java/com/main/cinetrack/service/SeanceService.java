@@ -3,27 +3,52 @@ package com.main.cinetrack.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.main.cinetrack.exception.FilmIntrouvableException;
 import com.main.cinetrack.exception.IdInvalideException;
+import com.main.cinetrack.exception.SalleIntrouvableException;
 import com.main.cinetrack.exception.SalleOccupeeException;
 import com.main.cinetrack.exception.SeanceIntrouvableException;
 import com.main.cinetrack.exception.SeanceInvalideException;
+import com.main.cinetrack.model.Film;
+import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.model.Seance;
+import com.main.cinetrack.repository.IFilmRepository;
+import com.main.cinetrack.repository.ISalleRepository;
 import com.main.cinetrack.repository.ISeanceRepository;
 
 /**
  * Service de gestion des séances : validation, vérification de salle occupée et CRUD.
+ * Utilise aussi les repositories Film et Salle pour vérifier que le film et la salle existent.
  */
 public class SeanceService {
 
     private final ISeanceRepository seanceRepository;
+    private final IFilmRepository filmRepository;
+    private final ISalleRepository salleRepository;
 
+    // Constructeur simple (utilisé par les tests qui ne gèrent que les séances).
     public SeanceService(ISeanceRepository seanceRepository) {
-        this.seanceRepository = seanceRepository;
+        this(seanceRepository, null, null);
     }
 
+    // Constructeur complet : séances + films + salles.
+    public SeanceService(ISeanceRepository seanceRepository,
+                         IFilmRepository filmRepository,
+                         ISalleRepository salleRepository) {
+        this.seanceRepository = seanceRepository;
+        this.filmRepository = filmRepository;
+        this.salleRepository = salleRepository;
+    }
+
+    // ------------------------------------------------------------------
+    // CRUD séance
+    // ------------------------------------------------------------------
+
     public void ajouterSeance(Seance s)
-            throws SeanceInvalideException, SalleOccupeeException, java.sql.SQLException, ClassNotFoundException {
+            throws SeanceInvalideException, SalleOccupeeException, FilmIntrouvableException,
+            SalleIntrouvableException, java.sql.SQLException, ClassNotFoundException {
         valideSeance(s);
+        verifierFilmEtSalle(s);
         nettoyer(s);
         if (salleOccupee(s, 0)) {
             throw new SalleOccupeeException("Cette salle a déjà une séance à cette date et à cette heure.");
@@ -32,12 +57,14 @@ public class SeanceService {
     }
 
     public void modifierSeance(Seance s)
-            throws SeanceInvalideException, SalleOccupeeException, IdInvalideException, SeanceIntrouvableException {
+            throws SeanceInvalideException, SalleOccupeeException, IdInvalideException,
+            SeanceIntrouvableException, FilmIntrouvableException, SalleIntrouvableException {
         valideSeance(s);
         if (s.getIdSeance() <= 0) {
             throw new IdInvalideException("L'identifiant de la séance est invalide.");
         }
         recupererSeance(s.getIdSeance());
+        verifierFilmEtSalle(s);
         nettoyer(s);
         if (salleOccupee(s, s.getIdSeance())) {
             throw new SalleOccupeeException("Cette salle a déjà une séance à cette date et à cette heure.");
@@ -65,6 +92,48 @@ public class SeanceService {
         List<Seance> seances = seanceRepository.findAll();
         return seances != null ? seances : new ArrayList<>();
     }
+
+    /** Retourne les séances d'une date donnée (format "yyyy-MM-dd"). */
+    public List<Seance> rechercherParDate(String date) {
+        if (date == null || date.trim().isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<Seance> seances = seanceRepository.findByDate(date.trim());
+        return seances != null ? seances : new ArrayList<>();
+    }
+
+    /** Retourne les 3 prochaines séances. */
+    public List<Seance> troisProchainesSeances() {
+        List<Seance> seances = seanceRepository.troisProchaineSeance();
+        return seances != null ? seances : new ArrayList<>();
+    }
+
+    // ------------------------------------------------------------------
+    // Utilisation des repositories Film et Salle
+    // ------------------------------------------------------------------
+
+    /** Vérifie que le film et la salle de la séance existent en base. */
+    private void verifierFilmEtSalle(Seance s)
+            throws FilmIntrouvableException, SalleIntrouvableException {
+        if (filmRepository != null) {
+            Film film = filmRepository.findById(s.getFilm().getIdFilm());
+            if (film == null) {
+                throw new FilmIntrouvableException(
+                        "Film introuvable pour l'id " + s.getFilm().getIdFilm());
+            }
+        }
+        if (salleRepository != null) {
+            Salle salle = salleRepository.findById(s.getSalle().getIdSalle());
+            if (salle == null) {
+                throw new SalleIntrouvableException(
+                        "Aucune salle trouvée avec l'id " + s.getSalle().getIdSalle());
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Validation
+    // ------------------------------------------------------------------
 
     /** Vérifie les champs obligatoires et les valeurs autorisées de la séance. */
     private void valideSeance(Seance s) throws SeanceInvalideException {

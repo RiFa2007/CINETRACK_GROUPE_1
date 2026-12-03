@@ -36,18 +36,14 @@ public class NavbarController {
             MainController.changePage(page);
             setActive(active);          // le style ne change que si la navigation a réussi
         } catch (Exception e) {
-//            MainController.afficherMessage()
-            System.out.println(e.getMessage());
+            e.printStackTrace();        // affiche l'erreur complète dans la console
         }
     }
 
     public void goHome()  { navigateTo("home", homePage); }
     public void goFilms() { navigateTo("film/film_consultation", filmsPage); }
     public void goSalle() { navigateTo("Salle/SalleConsultation", sallePage); }
-
-    public void goSeance() {
-        // TODO : navigateTo("<chemin de la page séance>", seancePage);
-    }
+    public void goSeance() { navigateTo("Seance/SeanceConsultation", seancePage); }
 
     public void goSetting() {
         // TODO

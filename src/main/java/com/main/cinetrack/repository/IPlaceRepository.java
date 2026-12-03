@@ -15,5 +15,5 @@ public interface IPlaceRepository {
 
     List<Place> findAll();
 
-    void reserverPlace();
+    void reserverPlace(int id);
 }

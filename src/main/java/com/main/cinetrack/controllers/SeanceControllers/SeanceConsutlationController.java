@@ -2,14 +2,10 @@ package com.main.cinetrack.controllers.SeanceControllers;
 
 import com.main.cinetrack.controllers.MainController;
 import com.main.cinetrack.database.DataBaseConnexion;
-import com.main.cinetrack.model.Film;
-import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.model.Seance;
 import com.main.cinetrack.repository.SeanceRepository;
 import com.main.cinetrack.service.SeanceService;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -140,20 +136,6 @@ public class SeanceConsutlationController {
             } catch (Exception e) {
                 System.err.println("Impossible de charger les séances depuis la BD : " + e.getMessage());
             }
-        }
-
-        // Données par défaut si la base est fermée ou vide
-        if (toutesLesSeances.isEmpty()) {
-            Film film1 = new Film("Inception", "Sci-Fi", 148, 9, "", null);
-            Salle salle1 = new Salle("Salle 1 - Grand Écran", 150, "");
-            Seance s1 = new Seance(1, salle1, film1, LocalDate.parse("2026-12-01"), LocalTime.parse("18:30"), 120);
-
-            Film film2 = new Film("Interstellar", "Sci-Fi", 169, 9, "", null);
-            Salle salle2 = new Salle("Salle 2 - Standard", 100, "");
-            Seance s2 = new Seance(2, salle2, film2, LocalDate.parse("2026-12-01"), LocalTime.parse("20:30"), 80);
-
-            toutesLesSeances.add(s1);
-            toutesLesSeances.add(s2);
         }
 
         afficherSeances(toutesLesSeances);

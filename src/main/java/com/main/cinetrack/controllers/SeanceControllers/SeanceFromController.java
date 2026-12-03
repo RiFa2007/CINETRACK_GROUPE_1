@@ -119,9 +119,6 @@ public class SeanceFromController {
             } catch (Exception e) {
                 System.err.println("Impossible de charger les films : " + e.getMessage());
             }
-            if (Film.getItems().isEmpty()) {
-                Film.getItems().add(new Film(1, "Inception", "Science-Fiction", 148, 9.0, "", null));
-            }
         }
 
         if (Salle != null) {
@@ -132,10 +129,6 @@ public class SeanceFromController {
                 }
             } catch (Exception e) {
                 System.err.println("Impossible de charger les salles : " + e.getMessage());
-            }
-            if (Salle.getItems().isEmpty()) {
-                Salle.getItems().add(new Salle(1, "Salle 1 - Grand Écran", 200, "Dolby Atmos"));
-                Salle.getItems().add(new Salle(2, "Salle 2 - Standard", 120, "Numérique"));
             }
         }
     }

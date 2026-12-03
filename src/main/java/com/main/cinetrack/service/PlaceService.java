@@ -27,6 +27,6 @@ public class PlaceService {
         if(p.getReservee()){
             throw new PlaceReserveeException("La salle est deja reservé");
         }
-        placeRepository.reserverPlace();
+        placeRepository.reserverPlace(p.getId());
     }
 }

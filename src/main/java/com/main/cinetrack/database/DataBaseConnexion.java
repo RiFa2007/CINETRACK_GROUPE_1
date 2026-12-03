@@ -11,7 +11,7 @@ public class DataBaseConnexion {
     private String user;
     private String password;
 
-    public DataBaseConnexion() {
+    public DataBaseConnexion(String url,String user,String password) {
         Dotenv dotenv = Dotenv.load();
         this.url = dotenv.get("URL");
         this.user = dotenv.get("USER");

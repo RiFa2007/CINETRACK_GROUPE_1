@@ -7,6 +7,7 @@ import java.util.List;
 
 public class NavbarController {
 
+<<<<<<< HEAD
     public HBox homePage;
     public HBox seancePage;
     public HBox filmsPage;
@@ -21,6 +22,31 @@ public class NavbarController {
     // Liste construite à l'appel, car les champs @FXML sont injectés après le constructeur
     private List<HBox> allItems() {
         return Arrays.asList(homePage, seancePage, filmsPage, sallePage);
+=======
+    public void goHome(){
+        try {
+            MainController.changePage("home");
+        }catch (Exception e) {
+//            MainController.afficherMessage()
+            System.out.println(e.getMessage());
+        }
+    }
+    public void goFilms(){
+        String filmDirectory = "film/";
+        try {
+            MainController.changePage(filmDirectory+"film_consultation");
+        }catch (Exception e) {
+//            MainController.afficherMessage()
+            System.out.println(e.getMessage());
+        }
+    }
+    public void goSeance(){
+        try {
+            MainController.changePage("Seance/SeanceConsultation");
+        }catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
+>>>>>>> 50b58af0593e7be36e45d8a23e40c8aae198b34c
     }
 
     private void setActive(HBox active) {
@@ -36,18 +62,14 @@ public class NavbarController {
             MainController.changePage(page);
             setActive(active);          // le style ne change que si la navigation a réussi
         } catch (Exception e) {
-//            MainController.afficherMessage()
-            System.out.println(e.getMessage());
+            e.printStackTrace();        // affiche l'erreur complète dans la console
         }
     }
 
     public void goHome()  { navigateTo("home", homePage); }
     public void goFilms() { navigateTo("film/film_consultation", filmsPage); }
     public void goSalle() { navigateTo("Salle/SalleConsultation", sallePage); }
-
-    public void goSeance() {
-        // TODO : navigateTo("<chemin de la page séance>", seancePage);
-    }
+    public void goSeance() { navigateTo("Seance/SeanceConsultation", seancePage); }
 
     public void goSetting() {
         // TODO

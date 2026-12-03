@@ -140,7 +140,6 @@ public class FilmRepository implements IFilmRepository {
     @Override
     public List<Film> rechercher_titre(String titre) {
         String motif = "%" + (titre == null ? "" : titre.trim().toLowerCase()) + "%";
-
         List<Film> films = new ArrayList<>();
 
         try (Connection cn = db.getConnection();

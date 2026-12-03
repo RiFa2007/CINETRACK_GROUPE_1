@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 
 <VBox styleClass="root-pane" prefHeight="583.0" prefWidth="676.0" spacing="20.0"
-      xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../../css/films.css"
+      xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../../css/films.css, @../../css/salle.css"
       fx:controller="com.main.cinetrack.controllers.FilmControllers.FilmConsultationController">
     <padding>
         <Insets bottom="30.0" left="30.0" right="30.0" top="30.0"/>
@@ -47,7 +47,7 @@
     </HBox>
 
     <VBox>
-        <Button onAction="#PageAjout" text="Ajouter un film"/>
+        <Button onAction="#PageAjout" text=" + Ajouter un film" styleClass="btn-creer"/>
     </VBox>
 
     <!-- Tableau (remplace les cartes) -->

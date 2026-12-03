@@ -1,83 +1,63 @@
 package com.main.cinetrack.model;
- 
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+
 public class Seance {
     // Attributs privés
     private int idSeance;
-    private int idFilm;      // Clé étrangère vers films
-    private int note;      // Clé étrangère vers films
-    private int idSalle;     // Clé étrangère vers salles
-    private String dateSeance;
-    private String heure;
+    private Film film;      // Clé étrangère vers films
+    private Salle salle;     // Clé étrangère vers salles
+    private LocalDate dateSeance;
+    private LocalTime heure;
     private int placesDispo;
-    private String titreFilm;
-    private String nomSalle;
     // 1. Constructeur vide
-    public Seance() {}//pour creer un objet vierge
- 
-    // 2. Constructeur complet (avec ID) - utilisé pour la lecture (SELECT)
-    public Seance(int idSeance,String titreFilm, int idSalle, String dateSeance, String heure, int placesDispo) {
+    public Seance() {}//pour créer un objet vierge
+
+    // 2. Constructeur complet (avec ID). Utilisé pour la lecture (SELECT)
+    public Seance(int idSeance, Salle salle, Film film,  LocalDate dateSeance, LocalTime heure, int placesDispo) {
         this.idSeance = idSeance;
-        this.idSalle = idSalle;
+        this.film = film;
+        this.salle = salle;
         this.dateSeance = dateSeance;
         this.heure = heure;
         this.placesDispo = placesDispo;
-        this.titreFilm = titreFilm;
     }//donc  c'est pour voir les seances deja existantes dans la base de données
- 
+
     // 3. Constructeur sans ID - utilisé pour l'insertion (INSERT) [2]
-    public Seance(int idFilm, int idSalle, String dateSeance, String heure, int placesDispo) {
-        this.idFilm = idFilm;
-        this.idSalle = idSalle;
+    public Seance(Film film, Salle salle,  LocalDate dateSeance, LocalTime heure, int placesDispo) {
+        this.film = film;
+        this.salle = salle;
         this.dateSeance = dateSeance;
         this.heure = heure;
         this.placesDispo = placesDispo;
     }
 
-    public Seance(int note,String titreFilm, int idSalle, String dateSeance, String heure) {
-        this.note = note;
-        this.idSalle = idSalle;
-        this.dateSeance = dateSeance;
-        this.heure = heure;
-        this.titreFilm = titreFilm;
-    }
- 
     // Getters et Setters obligatoires
     public int getIdSeance() { return idSeance; }
     public void setIdSeance(int id) { this.idSeance = id; }
- 
-    public int getIdFilm() { return idFilm; }
-    public void setIdFilm(int idFilm) { this.idFilm = idFilm; }
- 
-    public int getIdSalle() { return idSalle; }
-    public void setIdSalle(int idSalle) { this.idSalle = idSalle; }
- 
-    public String getDateSeance() { return dateSeance; }
-    public void setDateSeance(String date) { this.dateSeance = date; }
- 
-    public String getHeure() { return heure; }
-    public void setHeure(String heure) { this.heure = heure; }
- 
+
+    public Film getFilm() { return film; }
+    public void setFilm(Film film) { this.film = film; }
+
+    public Salle getSalle() { return salle; }
+    public void setSalle(Salle salle) { this.salle = salle; }
+
+    public LocalDate getDateSeance() { return dateSeance; }
+    public void setDateSeance(LocalDate date) { this.dateSeance = date; }
+
+    public LocalTime getHeure() { return heure; }
+    public void setHeure(LocalTime heure) { this.heure = heure; }
+
     public int getPlacesDispo() { return placesDispo; }
     public void setPlacesDispo(int places) { this.placesDispo = places; }
 
-    public String getTitre() { return titreFilm; }
-    public void setTitre(String titreFilm) { this.titreFilm = titreFilm; }
-
-    public String getNomSalle() { return nomSalle; }
-    public void setNomSalle(String nomSalle) { this.nomSalle = nomSalle; }
-
-    public int getNote() { return note; }
-    public void setNote(int note) { this.note = note; }
-    public void note(int note) { this.note = note; }
-
-
-
 
 // 4. Constructeur pour UPDATE (avec idSeance + idFilm)
-public Seance(int idSeance, int idFilm, int idSalle, String dateSeance, String heure, int placesDispo) {
+public Seance(int idSeance, Film film, Salle salle,  LocalDate dateSeance, LocalTime heure, int placesDispo) {
     this.idSeance = idSeance;
-    this.idFilm = idFilm;
-    this.idSalle = idSalle;
+    this.film = film;
+    this.salle = salle;
     this.dateSeance = dateSeance;
     this.heure = heure;
     this.placesDispo = placesDispo;

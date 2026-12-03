@@ -1,40 +1,18 @@
 package com.main.cinetrack.repository;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.main.cinetrack.database.DataBaseConnexion;
 import com.main.cinetrack.exception.DaoException;
+import com.main.cinetrack.model.Film;
+import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.model.Seance;
+import com.main.cinetrack.database.DataBaseConnexion;
 
 public class SeanceRepository implements ISeanceRepository {
-
-    private static final String SQL_INSERT =
-            "INSERT INTO seances (id_film, id_salle, date_seance, heure, places_dispo) VALUES (?, ?, ?, ?, ?)";
-
-    private static final String SQL_UPDATE =
-            "UPDATE seances SET id_film = ?, id_salle = ?, date_seance = ?, heure = ?, places_dispo = ? WHERE id = ?";
-
-    private static final String SQL_DELETE =
-            "DELETE FROM seances WHERE id = ?";
-
-    private static final String SQL_SELECT_BASE =
-            "SELECT s.id, s.id_film, s.id_salle, s.date_seance, s.heure, s.places_dispo, "
-          + "       f.titre AS titre_film, sa.nom AS nom_salle "
-          + "FROM seances s "
-          + "LEFT JOIN films f ON s.id_film = f.id "
-          + "LEFT JOIN salles sa ON s.id_salle = sa.id ";
-
-    private static final String SQL_FIND_BY_ID =
-            SQL_SELECT_BASE + "WHERE s.id = ?";
-
-    private static final String SQL_FIND_ALL =
-            SQL_SELECT_BASE + "ORDER BY s.date_seance, s.heure";
 
     private final DataBaseConnexion db;
 
@@ -42,117 +20,181 @@ public class SeanceRepository implements ISeanceRepository {
         this.db = db;
     }
 
+    private final String SQL_FIND = "SELECT s.nom as nom_salle, s.capacite, s.equipement, f.titre as titre_film, " +
+            "f.genre as genre_film, f.duree, f.note, f.synopsis, " +
+            "se.id, se.dateSeance, se.heure, se.placesDispo " +
+            "FROM seances se " +
+            "JOIN films f ON f.id = se.idFilm " +
+            "JOIN salles s ON s.id = se.idSalle ";
+
     @Override
-    public void ajouter(Seance seance) {
-        try (Connection cn = db.getConnection();
-             PreparedStatement ps = cn.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
+    public void ajouter(Seance seance) throws SQLException, ClassNotFoundException {
+        String sql = "INSERT INTO seances (idSalle,idFilm,dateSeance,heure,placesDispo) VALUES (?,?,?,?,?)";
 
-            remplirParametres(ps, seance);
-            ps.executeUpdate();
+        try (Connection connection = db.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
 
-            try (ResultSet cles = ps.getGeneratedKeys()) {
-                if (cles.next()) {
-                    seance.setIdSeance(cles.getInt(1));
-                }
-            }
+            stmt.setInt(1, seance.getSalle().getIdSalle());
+            stmt.setInt(2, seance.getFilm().getIdFilm());
+            stmt.setDate(3, Date.valueOf(seance.getDateSeance()));
+            stmt.setTime(4, Time.valueOf(seance.getHeure())); // LocalTime -> Time
+            stmt.setInt(5, seance.getPlacesDispo());
 
-        } catch (SQLException e) {
-            throw new DaoException("Ajout de la séance impossible", e);
-        } catch (ClassNotFoundException e) {
-            throw new DaoException("Driver PostgreSQL introuvable", e);
+            stmt.executeUpdate();
+
+        } catch (Exception e) {
+            throw new DaoException("La base de donnée ne répond pas", e);
         }
     }
 
     @Override
     public void modifier(Seance seance) {
-        try (Connection cn = db.getConnection();
-             PreparedStatement ps = cn.prepareStatement(SQL_UPDATE)) {
+        String sql = "UPDATE seances SET idFilm = ?, dateSeance = ?, heure = ?, placesDispo = ? " +
+                "WHERE idSeance = ?";
 
-            remplirParametres(ps, seance);
-            ps.setInt(6, seance.getIdSeance());
+        try (Connection connection = db.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
 
-            if (ps.executeUpdate() == 0) {
-                throw new DaoException("Aucune séance à modifier pour l'id " + seance.getIdSeance());
-            }
+            stmt.setInt(1, seance.getFilm().getIdFilm());
+            stmt.setDate(2, Date.valueOf(seance.getDateSeance()));
+            stmt.setTime(3, Time.valueOf(seance.getHeure()));
+            stmt.setInt(4, seance.getPlacesDispo());
+            stmt.setInt(5, seance.getIdSeance());
 
-        } catch (SQLException e) {
-            throw new DaoException("Modification de la séance impossible : id=" + seance.getIdSeance(), e);
-        } catch (ClassNotFoundException e) {
-            throw new DaoException("Driver PostgreSQL introuvable", e);
+            stmt.executeUpdate();
+
+        } catch (Exception e) {
+            throw new DaoException("La base de donnée ne répond pas", e);
         }
     }
 
     @Override
     public void supprimer(int id) {
-        try (Connection cn = db.getConnection();
-             PreparedStatement ps = cn.prepareStatement(SQL_DELETE)) {
+        String sql = "DELETE FROM seances WHERE idSeance = ?";
 
-            ps.setInt(1, id);
+        try (Connection connection = db.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
 
-            if (ps.executeUpdate() == 0) {
-                throw new DaoException("Aucune séance à supprimer pour l'id " + id);
-            }
+            stmt.setInt(1, id);
+            stmt.executeUpdate();
 
-        } catch (SQLException e) {
-            throw new DaoException("Suppression de la séance impossible : id=" + id, e);
-        } catch (ClassNotFoundException e) {
-            throw new DaoException("Driver PostgreSQL introuvable", e);
+        } catch (Exception e) {
+            throw new DaoException("La base de donnée ne répond pas", e);
         }
     }
 
     @Override
-    public Seance findById(int id) {
-        try (Connection cn = db.getConnection();
-             PreparedStatement ps = cn.prepareStatement(SQL_FIND_BY_ID)) {
+    public List<Seance> findByDate(String date) {
+        List<Seance> liste = new ArrayList<>();
+        String sql =SQL_FIND +
+                "WHERE TO_CHAR(dateseance, 'YYYY-MM-DD') ILIKE ? ORDER BY heure";
 
-            ps.setInt(1, id);
+        try (Connection conn = db.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            // ✅ Conversion String → java.sql.Date
+            ps.setString(1, "%"+ date+ "%");
 
             try (ResultSet rs = ps.executeQuery()) {
-                return rs.next() ? mapper(rs) : null;
+                while (rs.next()) {
+                    liste.add(mapperSeance(rs));
+                }
             }
 
-        } catch (SQLException | ClassNotFoundException e) {
-            throw new DaoException("Lecture de la séance impossible : id=" + id, e);
+        } catch (Exception e) {
+            throw new DaoException("Aucune seance pour cette date",e);
+        }
+        return liste;
+    }
+
+    @Override
+    public List<Seance> troisProchaineSeance() {
+        List<Seance> liste = new ArrayList<>();
+
+        String sql = SQL_FIND+
+                "WHERE dateseance > NOW() " +
+                "ORDER BY dateseance ASC LIMIT 3";
+        try (Connection c = db.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ResultSet rs = ps.executeQuery();
+            while(rs.next()) {
+                liste.add(mapperSeance(rs));
+            }
+            return liste;
+        } catch (Exception e) {
+            throw new DaoException("Aucune seance programée",e);
+        }
+    }
+
+
+    @Override
+    public Seance findById(int id) {
+        String sql = SQL_FIND + "WHERE se.id = ?";
+
+        try (Connection connection = db.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(sql)) {
+
+            stmt.setInt(1, id);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {          // indispensable avant de lire
+                    return mapperSeance(rs);
+                }
+                return null;              // aucune séance trouvée
+            }
+        } catch (Exception e) {
+            throw new DaoException("Lecture de la table impossible", e);
         }
     }
 
     @Override
     public List<Seance> findAll() {
-        List<Seance> seances = new ArrayList<>();
 
-        try (Connection cn = db.getConnection();
-             PreparedStatement ps = cn.prepareStatement(SQL_FIND_ALL);
-             ResultSet rs = ps.executeQuery()) {
+        ArrayList<Seance> seances = new ArrayList<>();
 
-            while (rs.next()) {
-                seances.add(mapper(rs));
+        try (Connection connection = db.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(SQL_FIND)) {
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    seances.add(mapperSeance(rs));
+                }
+                return seances;
             }
-            return seances;
-
-        } catch (SQLException | ClassNotFoundException e) {
-            throw new DaoException("Lecture des séances impossible", e);
+        } catch (Exception e) {
+            throw new DaoException("Lecture de la table impossible", e);
         }
     }
 
-    private void remplirParametres(PreparedStatement ps, Seance seance) throws SQLException {
-        ps.setInt(1, seance.getIdFilm());
-        ps.setInt(2, seance.getIdSalle());
-        ps.setString(3, seance.getDateSeance());
-        ps.setString(4, seance.getHeure());
-        ps.setInt(5, seance.getPlacesDispo());
+    // Mappers privés
+    private Seance mapperSeance(ResultSet rs) throws SQLException {
+        try {
+            LocalDate date = rs.getObject("dateSeance", LocalDate.class);
+            LocalTime heure = rs.getObject("heure", LocalTime.class);
+
+            // Ordre du constructeur : (id, salle, film, date, heure, places)
+            return new Seance(rs.getInt("id"),
+                    mapperSalle(rs),
+                    mapperFilm(rs),
+                    date,
+                    heure,
+                    rs.getInt("placesDispo"));
+        } catch (SQLException e) {
+            throw new DaoException("Mapping invalide", e);
+        }
     }
 
-    private Seance mapper(ResultSet rs) throws SQLException {
-        Seance seance = new Seance(
-                rs.getInt("id"),
-                rs.getInt("id_film"),
-                rs.getInt("id_salle"),
-                rs.getString("date_seance"),
-                rs.getString("heure"),
-                rs.getInt("places_dispo")
-        );
-        seance.setTitre(rs.getString("titre_film"));
-        seance.setNomSalle(rs.getString("nom_salle"));
-        return seance;
+    private Salle mapperSalle(ResultSet rs) throws SQLException {
+        return new Salle(rs.getString("nom_salle"),
+                rs.getInt("capacite"),
+                new SalleRepository(db).lireEquipement(rs.getArray("equipement")));
+    }
+
+    private Film mapperFilm(ResultSet rs) throws SQLException {
+        return new Film(rs.getString("titre_film"),
+                rs.getString("genre_film"),
+                rs.getInt("duree"),
+                rs.getInt("note"),
+                rs.getString("synopsis"),
+                null);
     }
 }

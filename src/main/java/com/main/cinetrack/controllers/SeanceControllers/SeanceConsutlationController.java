@@ -2,9 +2,14 @@ package com.main.cinetrack.controllers.SeanceControllers;
 
 import com.main.cinetrack.controllers.MainController;
 import com.main.cinetrack.database.DataBaseConnexion;
+import com.main.cinetrack.model.Film;
+import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.model.Seance;
 import com.main.cinetrack.repository.SeanceRepository;
 import com.main.cinetrack.service.SeanceService;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -83,18 +88,14 @@ public class SeanceConsutlationController {
 
         colloneFilm.setCellValueFactory(cell -> {
             Seance s = cell.getValue();
-            String texte = (s.getTitre() != null && !s.getTitre().isEmpty())
-                    ? s.getTitre()
-                    : "Film #" + s.getIdFilm();
-            return new SimpleStringProperty(texte);
+            String titre = (s.getFilm() != null) ? s.getFilm().getTitre() : null;
+            return new SimpleStringProperty(titre != null ? titre : "");
         });
 
         colloneSalle.setCellValueFactory(cell -> {
             Seance s = cell.getValue();
-            String texte = (s.getNomSalle() != null && !s.getNomSalle().isEmpty())
-                    ? s.getNomSalle()
-                    : "Salle #" + s.getIdSalle();
-            return new SimpleStringProperty(texte);
+            String nom = (s.getSalle() != null) ? s.getSalle().getNom() : null;
+            return new SimpleStringProperty(nom != null ? nom : "");
         });
 
         colloneDate.setCellValueFactory(new PropertyValueFactory<>("dateSeance"));
@@ -143,13 +144,13 @@ public class SeanceConsutlationController {
 
         // Données par défaut si la base est fermée ou vide
         if (toutesLesSeances.isEmpty()) {
-            Seance s1 = new Seance(1, 1, 1, "2026-12-01", "18:30", 120);
-            s1.setTitre("Inception");
-            s1.setNomSalle("Salle 1 - Grand Écran");
+            Film film1 = new Film("Inception", "Sci-Fi", 148, 9, "", null);
+            Salle salle1 = new Salle("Salle 1 - Grand Écran", 150, "");
+            Seance s1 = new Seance(1, salle1, film1, LocalDate.parse("2026-12-01"), LocalTime.parse("18:30"), 120);
 
-            Seance s2 = new Seance(2, 2, 2, "2026-12-01", "20:30", 80);
-            s2.setTitre("Interstellar");
-            s2.setNomSalle("Salle 2 - Standard");
+            Film film2 = new Film("Interstellar", "Sci-Fi", 169, 9, "", null);
+            Salle salle2 = new Salle("Salle 2 - Standard", 100, "");
+            Seance s2 = new Seance(2, salle2, film2, LocalDate.parse("2026-12-01"), LocalTime.parse("20:30"), 80);
 
             toutesLesSeances.add(s1);
             toutesLesSeances.add(s2);
@@ -171,9 +172,12 @@ public class SeanceConsutlationController {
                 : "";
         List<Seance> resultat = new ArrayList<>();
         for (Seance s : toutesLesSeances) {
-            boolean matchFilm = s.getTitre() != null && s.getTitre().toLowerCase().contains(filtre);
-            boolean matchSalle = s.getNomSalle() != null && s.getNomSalle().toLowerCase().contains(filtre);
-            boolean matchDate = s.getDateSeance() != null && s.getDateSeance().toLowerCase().contains(filtre);
+            String titre = (s.getFilm() != null && s.getFilm().getTitre() != null) ? s.getFilm().getTitre().toLowerCase() : "";
+            String nomSalle = (s.getSalle() != null && s.getSalle().getNom() != null) ? s.getSalle().getNom().toLowerCase() : "";
+            String date = (s.getDateSeance() != null) ? s.getDateSeance().toString().toLowerCase() : "";
+            boolean matchFilm = titre.contains(filtre);
+            boolean matchSalle = nomSalle.contains(filtre);
+            boolean matchDate = date.contains(filtre);
             if (filtre.isEmpty() || matchFilm || matchSalle || matchDate) {
                 resultat.add(s);
             }

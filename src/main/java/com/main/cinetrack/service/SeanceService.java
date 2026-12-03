@@ -21,7 +21,8 @@ public class SeanceService {
         this.seanceRepository = seanceRepository;
     }
 
-    public void ajouterSeance(Seance s) throws SeanceInvalideException, SalleOccupeeException {
+    public void ajouterSeance(Seance s)
+            throws SeanceInvalideException, SalleOccupeeException, java.sql.SQLException, ClassNotFoundException {
         valideSeance(s);
         nettoyer(s);
         if (salleOccupee(s, 0)) {
@@ -70,16 +71,16 @@ public class SeanceService {
         if (s == null) {
             throw new SeanceInvalideException("La séance ne doit pas être null.");
         }
-        if (s.getIdFilm() <= 0) {
+        if (s.getFilm() == null || s.getFilm().getIdFilm() <= 0) {
             throw new SeanceInvalideException("Le film de la séance est obligatoire.");
         }
-        if (s.getIdSalle() <= 0) {
+        if (s.getSalle() == null || s.getSalle().getIdSalle() <= 0) {
             throw new SeanceInvalideException("La salle de la séance est obligatoire.");
         }
-        if (s.getDateSeance() == null || s.getDateSeance().trim().isEmpty()) {
+        if (s.getDateSeance() == null) {
             throw new SeanceInvalideException("La date de la séance est obligatoire.");
         }
-        if (s.getHeure() == null || s.getHeure().trim().isEmpty()) {
+        if (s.getHeure() == null) {
             throw new SeanceInvalideException("L'heure de la séance est obligatoire.");
         }
         if (s.getPlacesDispo() < 0) {
@@ -87,10 +88,9 @@ public class SeanceService {
         }
     }
 
-    /** Supprime les espaces inutiles sur la date et l'heure. */
+    /** Rien à nettoyer : la date et l'heure sont déjà typées. */
     private void nettoyer(Seance s) {
-        s.setDateSeance(s.getDateSeance().trim());
-        s.setHeure(s.getHeure().trim());
+        // LocalDate / LocalTime : pas de trim nécessaire
     }
 
     /**
@@ -98,13 +98,15 @@ public class SeanceService {
      * à la même date et à la même heure.
      */
     private boolean salleOccupee(Seance s, int idSeance) {
+        int idSalle = (s.getSalle() != null) ? s.getSalle().getIdSalle() : 0;
         for (Seance autre : listerSeance()) {
+            int autreIdSalle = (autre.getSalle() != null) ? autre.getSalle().getIdSalle() : 0;
             if (autre.getIdSeance() != idSeance
-                    && autre.getIdSalle() == s.getIdSalle()
+                    && autreIdSalle == idSalle
                     && autre.getDateSeance() != null
                     && autre.getHeure() != null
-                    && autre.getDateSeance().trim().equals(s.getDateSeance())
-                    && autre.getHeure().trim().equals(s.getHeure())) {
+                    && autre.getDateSeance().equals(s.getDateSeance())
+                    && autre.getHeure().equals(s.getHeure())) {
                 return true;
             }
         }

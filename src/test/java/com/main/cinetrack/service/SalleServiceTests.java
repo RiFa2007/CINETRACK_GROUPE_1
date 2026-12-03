@@ -66,6 +66,8 @@ public class SalleServiceTests {
         @Override public void supprimer(int id) {}
         @Override public Seance findById(int id) { return null; }
         @Override public List<Seance> findAll() { return new ArrayList<>(); }
+        @Override public List<Seance> findByDate(String date) { return new ArrayList<>(); }
+        @Override public List<Seance> troisProchaineSeance() { return new ArrayList<>(); }
     }
 
     @BeforeEach

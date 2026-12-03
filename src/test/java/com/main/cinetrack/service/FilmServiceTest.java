@@ -61,6 +61,28 @@ public class FilmServiceTest {
         public List<Film> findAll() {
             return new ArrayList<>(films);
         }
+
+        @Override
+        public List<Film> rechercher_genre(String genre) {
+            List<Film> resultat = new ArrayList<>();
+            for (Film f : films) {
+                if (f.getGenre() != null && f.getGenre().toLowerCase().contains(genre.toLowerCase())) {
+                    resultat.add(f);
+                }
+            }
+            return resultat;
+        }
+
+        @Override
+        public List<Film> rechercher_titre(String titre) {
+            List<Film> resultat = new ArrayList<>();
+            for (Film f : films) {
+                if (f.getTitre() != null && f.getTitre().toLowerCase().contains(titre.toLowerCase())) {
+                    resultat.add(f);
+                }
+            }
+            return resultat;
+        }
     }
 
     @BeforeEach

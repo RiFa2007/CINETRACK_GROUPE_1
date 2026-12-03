@@ -23,6 +23,7 @@ import javafx.util.StringConverter;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 /**
@@ -165,11 +166,19 @@ public class SeanceFromController {
             return;
         }
 
+        LocalTime heureChoisie;
+        try {
+            heureChoisie = LocalTime.parse(heureTxt);
+        } catch (Exception e) {
+            new Alert(Alert.AlertType.WARNING, "L'heure doit être au format HH:mm.").showAndWait();
+            return;
+        }
+
         Seance nouvelleSeance = new Seance(
-                filmChoisi.getIdFilm(),
-                salleChoisie.getIdSalle(),
-                dateChoisie.toString(),
-                heureTxt,
+                filmChoisi,
+                salleChoisie,
+                dateChoisie,
+                heureChoisie,
                 places
         );
 
@@ -178,7 +187,7 @@ public class SeanceFromController {
         } catch (SeanceInvalideException | SalleOccupeeException e) {
             new Alert(Alert.AlertType.WARNING, e.getMessage()).showAndWait();
             return;
-        } catch (DaoException e) {
+        } catch (DaoException | java.sql.SQLException | ClassNotFoundException e) {
             new Alert(Alert.AlertType.ERROR, "Erreur base de données : " + e.getMessage()).showAndWait();
             return;
         }

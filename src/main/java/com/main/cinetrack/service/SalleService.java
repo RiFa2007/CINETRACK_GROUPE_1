@@ -84,7 +84,9 @@ public class SalleService {
             return true;
         }
         for (Seance seance : seances) {
-            if (seance.getIdSalle() == idSalle && dateRecherche.equals(seance.getDateSeance())) {
+            int seanceIdSalle = (seance.getSalle() != null) ? seance.getSalle().getIdSalle() : 0;
+            String seanceDate = (seance.getDateSeance() != null) ? seance.getDateSeance().toString() : null;
+            if (seanceIdSalle == idSalle && dateRecherche.equals(seanceDate)) {
                 return false;
             }
         }

@@ -20,7 +20,7 @@ public class SeanceRepository implements ISeanceRepository {
         this.db = db;
     }
 
-    private final String SQL_INSERT = "SELECT s.nom as nom_salle, s.capacite, s.equipement, f.titre as titre_film, " +
+    private final String SQL_FIND = "SELECT s.nom as nom_salle, s.capacite, s.equipement, f.titre as titre_film, " +
             "f.genre as genre_film, f.duree, f.note, f.synopsis, " +
             "se.id, se.dateSeance, se.heure, se.placesDispo " +
             "FROM seances se " +
@@ -86,7 +86,7 @@ public class SeanceRepository implements ISeanceRepository {
     @Override
     public List<Seance> findByDate(String date) {
         List<Seance> liste = new ArrayList<>();
-        String sql =SQL_INSERT +
+        String sql =SQL_FIND +
                 "WHERE TO_CHAR(dateseance, 'YYYY-MM-DD') ILIKE ? ORDER BY heure";
 
         try (Connection conn = db.getConnection();
@@ -111,7 +111,7 @@ public class SeanceRepository implements ISeanceRepository {
     public List<Seance> troisProchaineSeance() {
         List<Seance> liste = new ArrayList<>();
 
-        String sql = SQL_INSERT+
+        String sql = SQL_FIND+
                 "WHERE dateseance > NOW() " +
                 "ORDER BY dateseance ASC LIMIT 3";
         try (Connection c = db.getConnection();
@@ -129,7 +129,7 @@ public class SeanceRepository implements ISeanceRepository {
 
     @Override
     public Seance findById(int id) {
-        String sql = SQL_INSERT + "WHERE se.id = ?";
+        String sql = SQL_FIND + "WHERE se.id = ?";
 
         try (Connection connection = db.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -153,7 +153,7 @@ public class SeanceRepository implements ISeanceRepository {
         ArrayList<Seance> seances = new ArrayList<>();
 
         try (Connection connection = db.getConnection();
-             PreparedStatement stmt = connection.prepareStatement(SQL_INSERT)) {
+             PreparedStatement stmt = connection.prepareStatement(SQL_FIND)) {
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     seances.add(mapperSeance(rs));

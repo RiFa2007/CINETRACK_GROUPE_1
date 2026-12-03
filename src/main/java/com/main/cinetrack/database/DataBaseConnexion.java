@@ -12,13 +12,16 @@ public class DataBaseConnexion {
     private String password;
 
     public DataBaseConnexion() {
-        Dotenv dotenv = Dotenv.load();
+        Dotenv dotenv = Dotenv.configure().ignoreIfMissing().load();
         this.url = dotenv.get("URL");
         this.user = dotenv.get("USER");
-        this.password =  dotenv.get("PASSWORD");
+        this.password = dotenv.get("PASSWORD");
     }
 
     public Connection getConnection() throws SQLException, ClassNotFoundException {
+        if (url == null || url.trim().isEmpty()) {
+            throw new SQLException("Configuration BD manquante : renseignez URL, USER et PASSWORD dans le fichier .env");
+        }
         return DriverManager.getConnection(url, user, password);
     }
 

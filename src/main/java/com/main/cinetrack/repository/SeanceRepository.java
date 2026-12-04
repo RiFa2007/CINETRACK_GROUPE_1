@@ -20,7 +20,7 @@ public class SeanceRepository implements ISeanceRepository {
         this.db = db;
     }
 
-    private final String SQL_FIND = "SELECT s.nom as nom_salle, s.capacite, s.equipement, f.titre as titre_film, " +
+    private final String SQL_FIND = "SELECT s.nom as nom_salle, s.capacite, s.equipment, f.titre as titre_film, " +
             "f.genre as genre_film, f.duree, f.note, f.synopsis, " +
             "se.id, se.dateSeance, se.heure, se.placesDispo " +
             "FROM seances se " +
@@ -70,7 +70,7 @@ public class SeanceRepository implements ISeanceRepository {
 
     @Override
     public void supprimer(int id) {
-        String sql = "DELETE FROM seances WHERE idSeance = ?";
+        String sql = "DELETE FROM seances WHERE id = ?";
 
         try (Connection connection = db.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -186,7 +186,7 @@ public class SeanceRepository implements ISeanceRepository {
     private Salle mapperSalle(ResultSet rs) throws SQLException {
         return new Salle(rs.getString("nom_salle"),
                 rs.getInt("capacite"),
-                new SalleRepository(db).lireEquipement(rs.getArray("equipement")));
+                new SalleRepository(db).lireEquipement(rs.getArray("equipment")));
     }
 
     private Film mapperFilm(ResultSet rs) throws SQLException {

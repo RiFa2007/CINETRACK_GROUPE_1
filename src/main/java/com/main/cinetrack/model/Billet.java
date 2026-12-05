@@ -40,7 +40,12 @@ public class Billet {
         return seance;
     }
 
-    // Setters
+    // Setters4
+
+    public void setNumero(UUID numero) {
+        this.numero = numero;
+    }
+
     public void setNombreDeClientAdmin(int nombreDeClientAdmin) {
         this.nombreDeClientAdmin = nombreDeClientAdmin;
     }

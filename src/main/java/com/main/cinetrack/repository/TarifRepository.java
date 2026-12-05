@@ -75,7 +75,21 @@ public class TarifRepository implements ITarifRepository {
 
     @Override
     public Tarif findById(int id) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        String sql = SQL_SELECT + " WHERE id = ? ";
+
+        try(Connection c = db.getConnection();
+            PreparedStatement stmt = c.prepareStatement(SQL_SELECT)){
+
+            ResultSet rs = stmt.executeQuery();
+
+            if(rs.next()){
+                return mapper(rs);
+            }
+            return null;
+        }catch (Exception e){
+            throw new DaoException("Erreur findAll",e);
+        }
+
     }
 
     @Override

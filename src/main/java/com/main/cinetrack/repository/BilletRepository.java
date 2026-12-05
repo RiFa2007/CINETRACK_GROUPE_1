@@ -1,10 +1,8 @@
 package com.main.cinetrack.repository;
 
-import java.math.BigDecimal;
-import java.sql.CallableStatement;
 import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Types;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,12 +12,15 @@ import com.main.cinetrack.exception.PlaceIntrouvableException;
 import com.main.cinetrack.exception.PlaceReserveeException;
 import com.main.cinetrack.exception.PlacesInsuffisantesException;
 import com.main.cinetrack.exception.SeanceIntrouvableException;
+import com.main.cinetrack.exception.TarifIntrouvableException;
 import com.main.cinetrack.model.Billet;
 
 public class BilletRepository implements IBilletRepository {
 
-    /** Appelle la procédure stockée PostgreSQL qui fait tout le travail d'achat. */
-    private static final String SQL_ACHETER_BILLET = "{call acheter_billet(?, ?, ?, ?, ?)}";
+    // Appelle la procédure stockée PostgreSQL qui fait tout le travail d'achat.
+    // NB : syntaxe "CALL ..." en SQL brut, pas "{call ...}" : le pilote JDBC
+    // Postgres ne sait traiter l'escape JDBC que pour les FUNCTION, pas les PROCEDURE.
+    private static final String SQL_ACHETER_BILLET = "CALL acheter_billet(?, ?, ?, ?, ?, ?)";
 
     private final DataBaseConnexion db;
 
@@ -29,27 +30,19 @@ public class BilletRepository implements IBilletRepository {
 
     @Override
     public void ajouter(Billet billet) throws PlaceReserveeException, PlacesInsuffisantesException {
-        UUID numero = billet.getNumero() != null ? billet.getNumero() : UUID.randomUUID();
-
         try (Connection cn = db.getConnection();
-             CallableStatement cs = cn.prepareCall(SQL_ACHETER_BILLET)) {
+             PreparedStatement ps = cn.prepareStatement(SQL_ACHETER_BILLET)) {
 
-            cs.setObject(1, numero);
-            cs.setInt(2, billet.getSeance().getIdSeance());
-            cs.setInt(3, billet.getPlace().getId());
+            ps.setInt(1, billet.getSeance().getIdSeance());
+            ps.setInt(2, billet.getPlace().getSalle().getIdSalle());
+            ps.setString(3, billet.getPlace().getRangee());
+            ps.setInt(4, billet.getPlace().getColonne());
+            ps.setInt(5, billet.getTarif().getIdTarif());
+            ps.setInt(6, billet.getNombreDeClientAdmin());
 
-            if (billet.getUtilisateur() != null) {
-                cs.setInt(4, billet.getUtilisateur().getId());
-            } else {
-                cs.setNull(4, Types.INTEGER);
-            }
-
-            cs.setBigDecimal(5, BigDecimal.valueOf(billet.getTarif().getPrix()));
-
-            cs.execute();
-
-            // Le billet est bien créé : on garde le numéro généré sur l'objet.
-            billet.setNumero(numero);
+            ps.execute();
+            // Le numéro (UUID) et l'id du billet sont générés par la base ; on ne les
+            // relit pas ici (la procédure ne les renvoie pas en paramètre OUT).
 
         } catch (SQLException e) {
             lancerExceptionMetier(e);
@@ -71,6 +64,9 @@ public class BilletRepository implements IBilletRepository {
         }
         if (message.contains("PLACE_INTROUVABLE")) {
             throw new PlaceIntrouvableException(message);
+        }
+        if (message.contains("TARIF_INTROUVABLE")) {
+            throw new TarifIntrouvableException(message);
         }
         if (message.contains("PLACES_INSUFFISANTES")) {
             throw new PlacesInsuffisantesException(message);

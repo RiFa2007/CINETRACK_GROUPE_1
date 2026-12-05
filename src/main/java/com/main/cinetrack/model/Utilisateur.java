@@ -11,12 +11,13 @@ public class Utilisateur {
     public Utilisateur(String userName, String motDePasse,Role role) {
         this.userName = userName;
         this.motDePasse = motDePasse;
-
+        this.role = role;
     }
     public Utilisateur(String userName, String motDePasse, int id,Role role) {
         this.userName = userName;
         this.motDePasse = motDePasse;
         this.id = id;
+        this.role = role;
     }
 
     public String getUserName() {

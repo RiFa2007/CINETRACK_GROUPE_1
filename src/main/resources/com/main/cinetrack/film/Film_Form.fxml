@@ -7,7 +7,7 @@
 
 <AnchorPane styleClass="form-root"
             xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
-            stylesheets="@../../css/form.css"
+            stylesheets="@../../css/form.css, @../../css/salle.css"
             fx:controller="com.main.cinetrack.controllers.FilmControllers.FilmFormController">
 
     <ScrollPane styleClass="form-scroll" fitToWidth="true" hbarPolicy="NEVER"
@@ -57,7 +57,7 @@
                     <VBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
                         <Label text="Image" styleClass="form-petit" />
                         <HBox fx:id="zoneImage" styleClass="zone-image" alignment="CENTER_LEFT" spacing="18.0"
-                              >
+                              onMouseClicked="#choisirImage">
                             <ImageView fx:id="apercuImage" fitWidth="72.0" fitHeight="86.0" preserveRatio="true" />
                             <Label fx:id="labelNomImage" text="Cliquez pour choisir une image" styleClass="form-nom-image" />
                             <Region HBox.hgrow="ALWAYS" />
@@ -66,7 +66,8 @@
                     </VBox>
                 </GridPane>
 
-                <HBox alignment="CENTER_RIGHT">
+                <HBox alignment="CENTER_RIGHT" spacing="15.0">
+                    <Button text="Retour" styleClass="btn-retour" onAction="#retourConsultation" />
                     <Button fx:id="btnCreer" text="Créer le film" styleClass="btn-creer" onAction="#ajouterFilm" />
                 </HBox>
             </VBox>

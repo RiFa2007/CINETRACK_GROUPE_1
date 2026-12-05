@@ -70,7 +70,7 @@ public class SeanceRepository implements ISeanceRepository {
 
     @Override
     public void supprimer(int id) {
-        String sql = "DELETE FROM seances WHERE idSeance = ?";
+        String sql = "DELETE FROM seances WHERE id = ?";
 
         try (Connection connection = db.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {

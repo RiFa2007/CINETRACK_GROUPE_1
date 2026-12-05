@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class NavbarController {
+
     public HBox homePage;
     public HBox seancePage;
     public HBox filmsPage;
@@ -21,6 +22,7 @@ public class NavbarController {
     private List<HBox> allItems() {
         return Arrays.asList(homePage, seancePage, filmsPage, sallePage);
     }
+
     private void setActive(HBox active) {
         for (HBox item : allItems()) {
             if (item != null) {

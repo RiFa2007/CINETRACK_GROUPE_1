@@ -1,5 +1,4 @@
 package com.main.cinetrack.controllers.TicketController;
-import com.main.cinetrack.enums.Tarif;
 import javafx.fxml.FXML;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.TextField;

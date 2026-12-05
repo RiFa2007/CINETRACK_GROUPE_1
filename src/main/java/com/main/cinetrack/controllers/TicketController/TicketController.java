@@ -1,10 +1,10 @@
 package com.main.cinetrack.controllers.TicketController;
+import com.main.cinetrack.model.Tarif;
 import javafx.fxml.FXML;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.TextField;
 
 // À adapter : importer Tarif et NumberTextField (composant personnalisé ou bibliothèque)
-// import model.Tarif;
 
 /** <<Controller>> */
 public class TicketController {

@@ -1,24 +1,38 @@
 package com.main.cinetrack.model;
 
 public class Place {
-    private int id;
     private Salle salle;
-    private boolean reservee;
+    private int collone;
+    private char rangee;
 
-    public Place(int id,Salle salle, boolean reservee){
-        this.id = id;
+    public Place(Salle salle, int collone, char rangee) {
         this.salle = salle;
-        this.reservee = reservee;
-    }
+        this.collone = collone;
+        this.rangee = rangee;
 
-    public int getId() {
-        return id;
     }
 
     public Salle getSalle() {
         return salle;
     }
-    public boolean getReservee(){
-        return reservee;
+
+    public int getCollone() {
+        return collone;
+    }
+
+    public char getRangee() {
+        return rangee;
+    }
+
+    public void setSalle(Salle salle) {
+        this.salle = salle;
+    }
+
+    public void setCollone(int collone) {
+        this.collone = collone;
+    }
+
+    public void setRangee(char rangee) {
+        this.rangee = rangee;
     }
 }

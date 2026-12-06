@@ -71,21 +71,7 @@
     <Region prefHeight="6" />
 
     <VBox alignment="CENTER" spacing="0">
-        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="10" style="-fx-background-color: white; -fx-background-radius: 20; -fx-padding: 8 12 8 12; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 6, 0, 0, 2);">
-            <Label style="-fx-text-fill: #333;" text="Inception" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Label style="-fx-background-color: #DCE7FD; -fx-text-fill: #2E6BE6; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 3 10 3 10;" text="18h30" />
-        </HBox>
-
-        <Line endX="0" endY="24" startX="0" startY="0" style="-fx-stroke: #C9D4EA; -fx-stroke-width: 1.5;" />
-
-        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="10" style="-fx-background-color: white; -fx-background-radius: 20; -fx-padding: 8 12 8 12; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 6, 0, 0, 2);">
-            <Label style="-fx-text-fill: #333;" text="Call of d..." />
-            <Region HBox.hgrow="ALWAYS" />
-            <Label style="-fx-background-color: #DCE7FD; -fx-text-fill: #2E6BE6; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 3 10 3 10;" text="20H30" />
-        </HBox>
-
-        <Label style="-fx-text-fill: #666; -fx-padding: 8 0 0 0;" text="•••" />
+        <Label style="-fx-text-fill: #888; -fx-font-size: 11;" text="Aucune séance à afficher" />
     </VBox>
 
     <!-- Pousse "Setting" vers le bas -->

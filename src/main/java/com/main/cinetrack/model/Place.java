@@ -1,24 +1,38 @@
 package com.main.cinetrack.model;
 
 public class Place {
-    private int id;
     private Salle salle;
-    private boolean reservee;
+    private String rangee;
+    private int colonne;
+    private boolean supprimee;
 
-    public Place(int id,Salle salle, boolean reservee){
-        this.id = id;
+    /** Constructeur complet : utilisé pour la lecture (SELECT) d'une place existante. */
+    public Place(Salle salle, String rangee, int colonne, boolean supprimee) {
         this.salle = salle;
-        this.reservee = reservee;
+        this.rangee = rangee;
+        this.colonne = colonne;
+        this.supprimee = supprimee;
     }
 
-    public int getId() {
-        return id;
+    /** Constructeur pour une nouvelle place (jamais supprimée à la création). */
+    public Place(Salle salle, String rangee, int colonne) {
+        this(salle, rangee, colonne, false);
     }
 
     public Salle getSalle() {
         return salle;
     }
-    public boolean getReservee(){
-        return reservee;
+
+    public String getRangee() {
+        return rangee;
+    }
+
+    public int getColonne() {
+        return colonne;
+    }
+
+    /** Vrai si la place a été retirée (suppression logique), ex: changement de disposition de la salle. */
+    public boolean getSupprimee() {
+        return supprimee;
     }
 }

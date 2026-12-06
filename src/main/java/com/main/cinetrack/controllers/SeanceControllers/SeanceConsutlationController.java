@@ -4,75 +4,116 @@ import com.main.cinetrack.controllers.MainController;
 import com.main.cinetrack.database.DataBaseConnexion;
 import com.main.cinetrack.model.Seance;
 import com.main.cinetrack.repository.SeanceRepository;
-import javafx.beans.property.SimpleIntegerProperty;
+import com.main.cinetrack.service.SeanceService;
+
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 
-import java.time.format.DateTimeFormatter;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
-/** <<Controller>> Liste des séances */
+/**
+ * Contrôleur pour la consultation et la gestion des séances.
+ */
 public class SeanceConsutlationController {
 
-    private static final DateTimeFormatter FORMAT_DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final DateTimeFormatter FORMAT_HEURE = DateTimeFormatter.ofPattern("HH:mm");
+    @FXML
+    private TableView<Seance> ListSeance;
 
-    @FXML private TableView<Seance> ListSeance;
-    @FXML private TableColumn<Seance, Integer> colloneId;
-    @FXML private TableColumn<Seance, String> colloneFilm;
-    @FXML private TableColumn<Seance, String> colloneSalle;
-    @FXML private TableColumn<Seance, String> colloneDate;
-    @FXML private TableColumn<Seance, String> colloneHeure;
-    @FXML private TableColumn<Seance, Integer> collonePlaces;
-    @FXML private TableColumn<Seance, Void> colloneAction;
-    @FXML private Button AjouterSeance;
-    @FXML private TextField bar_de_recherche;
+    @FXML
+    private TableColumn<Seance, Integer> colloneId;
 
-    private final ObservableList<Seance> seances = FXCollections.observableArrayList();
-    private FilteredList<Seance> filtrees;
-    private SeanceRepository repository;
+    @FXML
+    private TableColumn<Seance, String> colloneFilm;
+
+    @FXML
+    private TableColumn<Seance, String> colloneSalle;
+
+    @FXML
+    private TableColumn<Seance, String> colloneDate;
+
+    @FXML
+    private TableColumn<Seance, String> colloneHeure;
+
+    @FXML
+    private TableColumn<Seance, Integer> collonePlaces;
+
+    @FXML
+    private TableColumn<Seance, Void> colloneAction;
+
+    @FXML
+    private Button AjouterSeance;
+
+    @FXML
+    private TextField bar_de_recherche;
+
+    private final ObservableList<Seance> listeSeancesObservable = FXCollections.observableArrayList();
+    private final List<Seance> toutesLesSeances = new ArrayList<>();
+
+    private SeanceService seanceService;
 
     @FXML
     public void initialize() {
-        configurerColonnes();
-        configurerRecherche();
-
-        // La page s'affiche même si la base de données est indisponible
         try {
-            repository = new SeanceRepository(new DataBaseConnexion());
-            charger();
+            seanceService = new SeanceService(new SeanceRepository(new DataBaseConnexion()));
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("Info BD SeanceService : " + e.getMessage());
+        }
+
+        if (ListSeance != null) {
+            configurerColonnes();
+            chargerSeances();
+            configurerRecherche();
         }
     }
 
     private void configurerColonnes() {
-        colloneId.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getIdSeance()).asObject());
-        colloneFilm.setCellValueFactory(c -> new SimpleStringProperty(
-                c.getValue().getFilm() != null ? c.getValue().getFilm().getTitre() : ""));
-        colloneSalle.setCellValueFactory(c -> new SimpleStringProperty(
-                c.getValue().getSalle() != null ? c.getValue().getSalle().getNom() : ""));
-        colloneDate.setCellValueFactory(c -> new SimpleStringProperty(
-                c.getValue().getDateSeance() != null ? c.getValue().getDateSeance().format(FORMAT_DATE) : ""));
-        colloneHeure.setCellValueFactory(c -> new SimpleStringProperty(
-                c.getValue().getHeure() != null ? c.getValue().getHeure().format(FORMAT_HEURE) : ""));
-        collonePlaces.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getPlacesDispo()).asObject());
+        colloneId.setCellValueFactory(new PropertyValueFactory<>("idSeance"));
 
-        colloneAction.setCellFactory(col -> new TableCell<>() {
-            private final Button btnModifier = new Button("Modifier");
-            private final Button btnSupprimer = new Button("Supprimer");
-            private final HBox conteneur = new HBox(8, btnModifier, btnSupprimer);
+        colloneFilm.setCellValueFactory(cell -> {
+            Seance s = cell.getValue();
+            String titre = (s.getFilm() != null) ? s.getFilm().getTitre() : null;
+            return new SimpleStringProperty(titre != null ? titre : "");
+        });
+
+        colloneSalle.setCellValueFactory(cell -> {
+            Seance s = cell.getValue();
+            String nom = (s.getSalle() != null) ? s.getSalle().getNom() : null;
+            return new SimpleStringProperty(nom != null ? nom : "");
+        });
+
+        colloneDate.setCellValueFactory(new PropertyValueFactory<>("dateSeance"));
+        colloneHeure.setCellValueFactory(new PropertyValueFactory<>("heure"));
+        collonePlaces.setCellValueFactory(new PropertyValueFactory<>("placesDispo"));
+
+        ajouterAction();
+    }
+
+    public void ajouterAction() {
+        colloneAction.setCellFactory(col -> new TableCell<Seance, Void>() {
+            private final Button btnSuppr = new Button("Supprimer");
+            private final HBox conteneur = new HBox(8, btnSuppr);
 
             {
-                btnModifier.getStyleClass().add("btn-modifier");
-                btnSupprimer.getStyleClass().add("btn-supprimer");
+                btnSuppr.getStyleClass().add("btn-supprimer");
                 conteneur.getStyleClass().add("box-actions");
-                btnModifier.setOnAction(e -> modifier(getTableView().getItems().get(getIndex())));
-                btnSupprimer.setOnAction(e -> supprimer(getTableView().getItems().get(getIndex())));
+
+                btnSuppr.setOnAction(event -> {
+                    Seance seance = getTableView().getItems().get(getIndex());
+                    supprimerSeance(seance);
+                });
             }
 
             @Override
@@ -81,61 +122,83 @@ public class SeanceConsutlationController {
                 setGraphic(empty ? null : conteneur);
             }
         });
+    }
 
-        filtrees = new FilteredList<>(seances, s -> true);
-        ListSeance.setItems(filtrees);
+    private void chargerSeances() {
+        toutesLesSeances.clear();
+
+        if (seanceService != null) {
+            try {
+                List<Seance> duRepo = seanceService.listerSeance();
+                if (duRepo != null && !duRepo.isEmpty()) {
+                    toutesLesSeances.addAll(duRepo);
+                }
+            } catch (Exception e) {
+                System.err.println("Impossible de charger les séances depuis la BD : " + e.getMessage());
+            }
+        }
+
+        afficherSeances(toutesLesSeances);
     }
 
     private void configurerRecherche() {
-        bar_de_recherche.textProperty().addListener((obs, ancien, nouveau) -> recherche());
-    }
-
-    private void charger() {
-        seances.setAll(repository.findAll());
+        if (bar_de_recherche != null) {
+            bar_de_recherche.textProperty().addListener((obs, anc, nouv) -> recherche());
+        }
     }
 
     @FXML
     public void recherche() {
-        String q = bar_de_recherche.getText() == null ? "" : bar_de_recherche.getText().toLowerCase().trim();
-        filtrees.setPredicate(s -> q.isEmpty()
-                || (s.getFilm() != null && s.getFilm().getTitre().toLowerCase().contains(q))
-                || (s.getSalle() != null && s.getSalle().getNom().toLowerCase().contains(q))
-                || (s.getDateSeance() != null && s.getDateSeance().toString().contains(q)));
+        String filtre = (bar_de_recherche != null && bar_de_recherche.getText() != null)
+                ? bar_de_recherche.getText().trim().toLowerCase()
+                : "";
+        List<Seance> resultat = new ArrayList<>();
+        for (Seance s : toutesLesSeances) {
+            String titre = (s.getFilm() != null && s.getFilm().getTitre() != null) ? s.getFilm().getTitre().toLowerCase() : "";
+            String nomSalle = (s.getSalle() != null && s.getSalle().getNom() != null) ? s.getSalle().getNom().toLowerCase() : "";
+            String date = (s.getDateSeance() != null) ? s.getDateSeance().toString().toLowerCase() : "";
+            boolean matchFilm = titre.contains(filtre);
+            boolean matchSalle = nomSalle.contains(filtre);
+            boolean matchDate = date.contains(filtre);
+            if (filtre.isEmpty() || matchFilm || matchSalle || matchDate) {
+                resultat.add(s);
+            }
+        }
+        afficherSeances(resultat);
+    }
+
+    private void afficherSeances(List<Seance> seances) {
+        listeSeancesObservable.setAll(seances);
+        ListSeance.setItems(listeSeancesObservable);
     }
 
     @FXML
-    public void ajouterAction() {
-        SeanceFromController.setSeanceAModifier(null);
-        ouvrirFormulaire();
+    public void pageAjouter() throws IOException {
+        MainController.changePage("Seance/SeanceAjouter");
     }
 
-    private void modifier(Seance seance) {
-        SeanceFromController.setSeanceAModifier(seance);
-        ouvrirFormulaire();
-    }
-
-    private void ouvrirFormulaire() {
-        try {
-            MainController.changePage("Seance/SeanceAjouter");
-        } catch (Exception e) {
-            e.printStackTrace();
+    private void supprimerSeance(Seance seance) {
+        if (seance == null) {
+            return;
         }
-    }
 
-    private void supprimer(Seance seance) {
-        if (seance == null) return;
         Alert confirmation = new Alert(Alert.AlertType.CONFIRMATION,
-                "Voulez-vous vraiment supprimer cette séance ?", ButtonType.YES, ButtonType.NO);
+                "Voulez-vous vraiment supprimer cette séance ?",
+                ButtonType.YES, ButtonType.NO);
         confirmation.setTitle("Confirmation de suppression");
         confirmation.setHeaderText(null);
+
         confirmation.showAndWait().ifPresent(reponse -> {
             if (reponse == ButtonType.YES) {
-                try {
-                    repository.supprimer(seance.getIdSeance());
-                    seances.remove(seance);
-                } catch (Exception e) {
-                    new Alert(Alert.AlertType.ERROR, "Suppression impossible : " + e.getMessage()).show();
+                if (seanceService != null) {
+                    try {
+                        seanceService.supprimerSeance(seance.getIdSeance());
+                    } catch (Exception e) {
+                        System.err.println("Erreur suppression séance BD : " + e.getMessage());
+                    }
                 }
+                toutesLesSeances.remove(seance);
+                afficherSeances(toutesLesSeances);
             }
         });
     }

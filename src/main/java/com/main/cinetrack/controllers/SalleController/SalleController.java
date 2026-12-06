@@ -152,13 +152,6 @@ public class SalleController {
             }
         }
 
-        // Si la base est vide ou injoignable, on injecte des données par défaut pour l'affichage
-        if (toutesLesSalles.isEmpty()) {
-            toutesLesSalles.add(new Salle(1, "Salle 1 - Grand Écran", 200, "Dolby Atmos, 4K Laser"));
-            toutesLesSalles.add(new Salle(2, "Salle 2 - Standard", 120, "Son 7.1, Numérique"));
-            toutesLesSalles.add(new Salle(3, "Salle 3 - 3D Passion", 80, "RealD 3D, Son 5.1"));
-        }
-
         afficherSalles(toutesLesSalles);
     }
 

@@ -50,7 +50,7 @@ public class SeanceRepository implements ISeanceRepository {
     @Override
     public void modifier(Seance seance) {
         String sql = "UPDATE seances SET idFilm = ?, dateSeance = ?, heure = ?, placesDispo = ? " +
-                "WHERE idSeance = ?";
+                "WHERE id = ?";
 
         try (Connection connection = db.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {

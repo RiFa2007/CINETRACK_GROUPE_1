@@ -4,6 +4,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import com.main.cinetrack.exception.PlaceReserveeException;
+import com.main.cinetrack.exception.PlacesInsuffisantesException;
 import com.main.cinetrack.model.Billet;
 import com.main.cinetrack.model.Place;
 import com.main.cinetrack.model.Seance;
@@ -25,7 +27,12 @@ public class BilletService {
         return false;
     }
 
-    public boolean ajouterReservation(Billet billet) {
+    /**
+     * Achète/réserve un billet : délègue à la procédure stockée 'acheter_billet'
+     * (via le repository) qui fait toutes les vérifications et la mise à jour en base.
+     */
+    public boolean ajouterReservation(Billet billet) throws PlaceReserveeException, PlacesInsuffisantesException {
+        billetRepository.ajouter(billet);
         return true;
     }
 

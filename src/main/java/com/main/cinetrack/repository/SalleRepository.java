@@ -5,7 +5,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -19,7 +18,7 @@ public class SalleRepository implements ISalleRepository {
     private static final String COLONNES = "id, nom, capacite, equipment";
 
     private static final String SQL_INSERT =
-            "INSERT INTO salles (nom, capacite, equipment) VALUES (?, ?, ?)";
+            "INSERT INTO salles (nom, capacite, equipment) VALUES (?, ?, ?) RETURNING id";
 
     private static final String SQL_UPDATE =
             "UPDATE salles SET nom = ?, capacite = ?, equipment = ? WHERE id = ?";
@@ -50,16 +49,15 @@ public class SalleRepository implements ISalleRepository {
     @Override
     public void ajouter(Salle salle) {
         try (Connection cn = db.getConnection();
-             PreparedStatement ps = cn.prepareStatement(SQL_INSERT, Statement.RETURN_GENERATED_KEYS)) {
+             PreparedStatement ps = cn.prepareStatement(SQL_INSERT)) {
 
             ps.setString(1, salle.getNom());
             ps.setInt(2, salle.getCapacite());
             setEquipement(cn, ps, 3, salle.getEquipement());
-            ps.executeUpdate();
 
-            try (ResultSet cles = ps.getGeneratedKeys()) {
+            try (ResultSet cles = ps.executeQuery()) {
                 if (cles.next()) {
-                    salle.setIdSalle(cles.getInt(1));
+                    salle.setIdSalle(cles.getInt("id"));
                 }
             }
 
@@ -147,7 +145,6 @@ public class SalleRepository implements ISalleRepository {
             throws SQLException {
 
         if (equipement == null || equipement.trim().isEmpty()) {
-            // NULL non typé : PostgreSQL déduit le type de la colonne equipment.
             ps.setObject(index, null);
             return;
         }
@@ -189,8 +186,22 @@ public class SalleRepository implements ISalleRepository {
         if (tableau == null) {
             return null;
         }
-        String[] valeurs = (String[]) tableau.getArray();
-        return valeurs == null ? null : String.join(", ", Arrays.asList(valeurs));
+        Object raw = tableau.getArray();
+        if (raw == null) {
+            return null;
+        }
+
+        List<String> valeurs = new ArrayList<>();
+        if (raw instanceof String[]) {
+            valeurs.addAll(Arrays.asList((String[]) raw));
+        } else if (raw instanceof Object[]) {
+            for (Object item : (Object[]) raw) {
+                if (item != null) {
+                    valeurs.add(item.toString());
+                }
+            }
+        }
+        return valeurs.isEmpty() ? null : String.join(", ", valeurs);
     }
 
     /** Traduit une erreur SQL en message compréhensible par l'utilisateur. */

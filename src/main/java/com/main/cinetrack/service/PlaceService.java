@@ -1,6 +1,7 @@
 package com.main.cinetrack.service;
 
 import com.main.cinetrack.model.Place;
+import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.repository.IPlaceRepository;
 
 import java.util.List;
@@ -21,5 +22,9 @@ public class PlaceService {
     }
     public List<Place> listerPlace(){
         return  placeRepository.findAll();
+    }
+
+    public List<Place> listerPlaces(Salle salle) {
+        return placeRepository.findAll();
     }
 }

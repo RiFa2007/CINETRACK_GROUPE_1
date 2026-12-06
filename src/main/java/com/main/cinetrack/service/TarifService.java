@@ -3,6 +3,8 @@ package com.main.cinetrack.service;
 import com.main.cinetrack.model.Tarif;
 import com.main.cinetrack.repository.ITarifRepository;
 
+import java.util.List;
+
 public class TarifService {
 
     private final ITarifRepository tarifRepository;
@@ -26,5 +28,9 @@ public class TarifService {
 
     public boolean supprimerTarif(int idTarif) {
         return true;
+    }
+
+    public List<Tarif> listerTarif() {
+        return tarifRepository.findAll();
     }
 }

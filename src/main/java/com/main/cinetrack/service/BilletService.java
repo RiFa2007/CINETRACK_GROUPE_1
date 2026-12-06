@@ -31,7 +31,7 @@ public class BilletService {
      * Achète/réserve un billet : délègue à la procédure stockée 'acheter_billet'
      * (via le repository) qui fait toutes les vérifications et la mise à jour en base.
      */
-    public boolean ajouterReservation(Billet billet) throws PlaceReserveeException, PlacesInsuffisantesException {
+    public boolean ajouterBillet(Billet billet) throws PlaceReserveeException, PlacesInsuffisantesException {
         billetRepository.ajouter(billet);
         return true;
     }
@@ -51,4 +51,9 @@ public class BilletService {
     public List<Billet> listerReservationBydate(Date date) {
         return null;
     }
+
+    public List<Billet> listerBillet() {
+        return billetRepository.findAll();
+    }
+
 }

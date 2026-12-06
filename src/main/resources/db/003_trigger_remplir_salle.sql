@@ -17,7 +17,7 @@ RETURNS TRIGGER
 LANGUAGE PLPGSQL
 AS $$
 DECLARE
-    nb_rangees_completes INT;
+nb_rangees_completes INT;
     reste                INT;
     lettre               VARCHAR(1);
 BEGIN
@@ -25,28 +25,28 @@ BEGIN
     reste := NEW.capacite % 10;
 
     -- Rangées complètes de 10 places
-    FOR i IN 0 .. (nb_rangees_completes - 1) LOOP
+FOR i IN 0 .. (nb_rangees_completes - 1) LOOP
         lettre := CHR(ASCII('A') + i);
-        FOR j IN 1 .. 10 LOOP
+FOR j IN 1 .. 10 LOOP
             INSERT INTO places(idSalle, rangee, colonne)
             VALUES (NEW.id, lettre, j);
-        END LOOP;
-    END LOOP;
+END LOOP;
+END LOOP;
 
     -- Dernière rangée, incomplète, pour le reste de la capacité
     IF reste > 0 THEN
         lettre := CHR(ASCII('A') + nb_rangees_completes);
-        FOR j IN 1 .. reste LOOP
+FOR j IN 1 .. reste LOOP
             INSERT INTO places(idSalle, rangee, colonne)
             VALUES (NEW.id, lettre, j);
-        END LOOP;
-    END IF;
+END LOOP;
+END IF;
 
-    RETURN NEW;
+RETURN NEW;
 END;
 $$;
 
 CREATE TRIGGER trg_places_remplie
-AFTER INSERT ON salles
-FOR EACH ROW
-EXECUTE FUNCTION remplir_salle();
+    AFTER INSERT ON salles
+    FOR EACH ROW
+    EXECUTE FUNCTION remplir_salle();

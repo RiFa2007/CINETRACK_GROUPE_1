@@ -15,4 +15,7 @@ module com.main.cinetrack {
     opens com.main.cinetrack.controllers.SeanceControllers to javafx.fxml;
     opens com.main.cinetrack.controllers.TicketController to javafx.fxml;
     opens com.main.cinetrack.model to javafx.base;
+    opens com.main.cinetrack.service to org.junit.platform.commons;
+    opens com.main.cinetrack.repository to org.junit.platform.commons;
+    opens com.main.cinetrack.exception to org.junit.platform.commons;
 }

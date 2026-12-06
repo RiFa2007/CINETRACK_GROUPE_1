@@ -21,8 +21,12 @@ public class DataBaseConnexion {
     public Connection getConnection() throws SQLException, ClassNotFoundException {
         if (url == null || url.trim().isEmpty()) {
             throw new SQLException("Configuration BD manquante : renseignez URL, USER et PASSWORD dans le fichier .env");
-        }
+        }try{
         return DriverManager.getConnection(url, user, password);
+        } catch (SQLException e) {
+            System.err.println(e.getMessage());
+            return null;
+        }
     }
 
 }

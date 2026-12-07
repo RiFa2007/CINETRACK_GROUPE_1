@@ -187,7 +187,7 @@ public class BilletAjouterController {
 
     @FXML
     public void ajouterBillet() {
-        Seance seanceChoisie = seance.getValue();
+        Seance seanceChoisie = seanceService.recupererSeance(seance.getValue().getIdSeance());
         Tarif tarifChoisi = tarif.getValue();
         Place placeChoisieObj = BilletSession.place;
         String nbTxt = (nombreClients.getText() != null) ? nombreClients.getText().trim() : "";

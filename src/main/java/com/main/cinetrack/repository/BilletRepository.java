@@ -2,7 +2,11 @@ package com.main.cinetrack.repository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -13,14 +17,27 @@ import com.main.cinetrack.exception.PlaceReserveeException;
 import com.main.cinetrack.exception.PlacesInsuffisantesException;
 import com.main.cinetrack.exception.SeanceIntrouvableException;
 import com.main.cinetrack.exception.TarifIntrouvableException;
-import com.main.cinetrack.model.Billet;
+import com.main.cinetrack.model.*;
 
 public class BilletRepository implements IBilletRepository {
 
     // Appelle la procédure stockée PostgreSQL qui fait tout le travail d'achat.
-    // NB : syntaxe "CALL ..." en SQL brut, pas "{call ...}" : le pilote JDBC
+    // NB : syntaxe "CALL ..." en SQL brut, pas "{call ...}" : le pilote JDBC nb_client_admis
     // Postgres ne sait traiter l'escape JDBC que pour les FUNCTION, pas les PROCEDURE.
     private static final String SQL_ACHETER_BILLET = "CALL acheter_billet(?, ?, ?, ?, ?, ?)";
+
+
+    private final String SQL_SELECT = "SELECT b.id AS id_billet, b.numero, b.nb_client_admis, " +      // nom de colonne supposé
+                                        "b.rangee, b.colonne, " +                                      // "collone" dans ton code : à vérifier
+                                        "se.id AS id, se.dateSeance, se.heure, se.placesdispo AS placesDispo, " + // nom supposé
+                                        "s.nom AS nom_salle, s.capacite, s.equipment AS equipment, " +
+                                        "f.titre AS titre_film, f.genre AS genre_film, f.duree, f.note, f.synopsis, " +
+                                        "t.id AS id_tarif, t.nom AS nom_tarif, t.montant " +              // "prix" supposé
+                                        "FROM billets b " +
+                                        "JOIN seances se ON se.id = b.idseance " +
+                                        "JOIN films f ON f.id = se.idfilm " +
+                                        "JOIN salles s ON s.id = se.idsalle " +
+                                        "JOIN tarifs t ON t.id = b.idtarif";
 
     private final DataBaseConnexion db;
 
@@ -38,7 +55,7 @@ public class BilletRepository implements IBilletRepository {
             ps.setString(3, billet.getPlace().getRangee());
             ps.setInt(4, billet.getPlace().getColonne());
             ps.setInt(5, billet.getTarif().getIdTarif());
-            ps.setInt(6, billet.getNombreDeClientAdmin());
+            ps.setInt(6, billet.getNombreDeClient());
 
             ps.execute();
             // Le numéro (UUID) et l'id du billet sont générés par la base ; on ne les
@@ -94,6 +111,79 @@ public class BilletRepository implements IBilletRepository {
 
     @Override
     public List<Billet> findAll() {
-        throw new UnsupportedOperationException("Not implemented yet");
+
+        ArrayList<Billet> billets = new ArrayList<>();
+
+        try(Connection c = db.getConnection();
+            PreparedStatement ps = c.prepareStatement(SQL_SELECT)) {
+
+            ResultSet rs = ps.executeQuery();
+
+            while(rs.next()){
+                billets.add(mapperBillet(rs));
+            }
+
+            return billets;
+        } catch (Exception e) {
+            throw new DaoException("Lecture des billets imposible",e);
+        }
+    }
+    protected Billet mapperBillet(ResultSet rs) throws SQLException {
+        try {
+            // Ordre du constructeur : (id, numero, nombreDeClientAdmin, tarif, place, seance)
+            return new Billet(rs.getInt("id_billet"),
+                    rs.getObject("numero", UUID.class),
+                    rs.getInt("nb_client_admis"),
+                    mapperTarif(rs),
+                    mapperPlace(rs),
+                    mapperSeance(rs));
+        } catch (SQLException e) {
+            throw new DaoException("Mapping invalide", e);
+        }
+    }
+
+    private Tarif mapperTarif(ResultSet rs) throws SQLException {
+        // Ordre du constructeur : (idTarif, typeTarif, prix)
+        return new Tarif(rs.getInt("id_tarif"),
+                rs.getString("nom_tarif"),
+                rs.getFloat("montant"));
+    }
+
+    private Place mapperPlace(ResultSet rs) throws SQLException {
+        // Ordre du constructeur : (salle, rangee, colonne)
+        return new Place(mapperSalle(rs),
+                rs.getString("rangee"),
+                rs.getInt("colonne"));
+    }
+    protected Seance mapperSeance(ResultSet rs) throws SQLException {
+        try {
+            LocalDate date = rs.getObject("dateSeance", LocalDate.class);
+            LocalTime heure = rs.getObject("heure", LocalTime.class);
+
+            // Ordre du constructeur : (id, salle, film, date, heure, places)
+            return new Seance(rs.getInt("id"),
+                    mapperSalle(rs),
+                    mapperFilm(rs),
+                    date,
+                    heure,
+                    rs.getInt("placesDispo"));
+        } catch (SQLException e) {
+            throw new DaoException("Mapping invalide", e);
+        }
+    }
+
+    protected Salle mapperSalle(ResultSet rs) throws SQLException {
+        return new Salle(rs.getString("nom_salle"),
+                rs.getInt("capacite"),
+                new SalleRepository(db).lireEquipement(rs.getArray("equipment")));
+    }
+
+    protected Film mapperFilm(ResultSet rs) throws SQLException {
+        return new Film(rs.getString("titre_film"),
+                rs.getString("genre_film"),
+                rs.getInt("duree"),
+                rs.getInt("note"),
+                rs.getString("synopsis"),
+                null);
     }
 }

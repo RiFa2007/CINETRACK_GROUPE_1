@@ -100,14 +100,13 @@ public class SelectionPlaceController {
         grillePlaces.getChildren().clear();
 
         List<Place> places = new ArrayList<>();
-        try {
-            // À ADAPTER : nom réel de la méthode qui renvoie les places d'une salle
+        try{
             List<Place> duRepo = (placeService != null) ? placeService.listerPlaces(seance.getSalle()) : null;
             if (duRepo != null) {
                 places.addAll(duRepo);
             }
         } catch (Exception e) {
-            System.err.println("Impossible de charger les places : " + e.getMessage());
+            new Alert(Alert.AlertType.WARNING, "Impossible de charger les places : " ).show();
         }
 
         if (places.isEmpty()) {
@@ -120,9 +119,7 @@ public class SelectionPlaceController {
         // Regroupement par rangée (A, B, C...), triée alphabétiquement ; places supprimées exclues
         Map<String, List<Place>> parRangee = new TreeMap<>();
         for (Place p : places) {
-            if (!p.getSupprimee()) {
-                parRangee.computeIfAbsent(p.getRangee(), k -> new ArrayList<>()).add(p);
-            }
+                 parRangee.computeIfAbsent(p.getRangee(), k -> new ArrayList<>()).add(p);
         }
 
         int ligne = 0;

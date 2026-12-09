@@ -5,15 +5,12 @@ import com.main.cinetrack.model.Place;
 import java.util.List;
 
 public interface IPlaceRepository {
-    void ajouter(Place Place);
+    void ajouter(Place place);
 
-    void modifier(Place Place);
+    /** Suppression logique : la place est marquée supprimée, jamais effacée de la base. */
+    void supprimer(int idSalle, String rangee, int colonne);
 
-    void supprimer(int id);
-
-    Place findById(int id);
+    Place findById(int idSalle, String rangee, int colonne);
 
     List<Place> findAll();
-
-    void reserverPlace();
 }

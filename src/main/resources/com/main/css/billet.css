@@ -1,0 +1,87 @@
+/* ============================================================
+   Styles spécifiques aux Billets et à la grille des places (Cinetrack)
+   ============================================================ */
+
+/* Barre « écran » au-dessus de la grille */
+.ecran {
+    -fx-background-color: #dde1e6;
+    -fx-text-fill: #6f6f6f;
+    -fx-font-size: 12px;
+    -fx-padding: 6 0 6 0;
+}
+
+/* Étiquette de rangée (A, B, C...) */
+.place-rangee {
+    -fx-font-size: 12px;
+    -fx-text-fill: #6f6f6f;
+    -fx-min-width: 20;
+    -fx-alignment: CENTER;
+}
+
+/* Bouton de place (base) */
+.place {
+    -fx-background-radius: 0;
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-pref-width: 36;
+    -fx-pref-height: 36;
+    -fx-font-size: 11px;
+    -fx-padding: 0;
+}
+
+/* Place libre */
+.place-libre {
+    -fx-background-color: #f2f4f8;
+    -fx-border-color: #dde1e6;
+    -fx-border-width: 1;
+    -fx-text-fill: #161616;
+    -fx-cursor: hand;
+}
+
+.place-libre:hover {
+    -fx-background-color: #dde1e6;
+}
+
+/* Place sélectionnée */
+.place-selectionnee {
+    -fx-background-color: #0f62fe;
+    -fx-border-color: #0f62fe;
+    -fx-border-width: 1;
+    -fx-text-fill: white;
+    -fx-cursor: hand;
+}
+
+/* Place occupée (désactivée) */
+.place-occupee {
+    -fx-background-color: #c6c6c6;
+    -fx-border-color: #c6c6c6;
+    -fx-border-width: 1;
+    -fx-text-fill: #8d8d8d;
+    -fx-opacity: 1;
+}
+
+/* Pastilles de la légende */
+.legende-libre,
+.legende-selectionnee,
+.legende-occupee {
+    -fx-min-width: 16;
+    -fx-min-height: 16;
+    -fx-pref-width: 16;
+    -fx-pref-height: 16;
+    -fx-max-width: 16;
+    -fx-max-height: 16;
+}
+
+.legende-libre {
+    -fx-background-color: #f2f4f8;
+    -fx-border-color: #dde1e6;
+    -fx-border-width: 1;
+}
+
+.legende-selectionnee {
+    -fx-background-color: #0f62fe;
+}
+
+.legende-occupee {
+    -fx-background-color: #c6c6c6;
+}

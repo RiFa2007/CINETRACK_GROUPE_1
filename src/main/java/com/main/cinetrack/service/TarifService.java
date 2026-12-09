@@ -2,7 +2,7 @@ package com.main.cinetrack.service;
 
 import java.util.Objects;
 
-import com.main.cinetrack.enums.Tarif;
+import com.main.cinetrack.model.Tarif;
 import com.main.cinetrack.repository.ITarifRepository;
 
 public class TarifService {

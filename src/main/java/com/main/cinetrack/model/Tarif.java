@@ -41,10 +41,7 @@ public class Tarif {
 
     @Override
     public String toString() {
-        return "Tarif{"
-                + "idTarif=" + idTarif
-                + ", typeTarif=" + typeTarif
-                + ", prix=" + prix
-                + "}";
+        return "nom : " + typeTarif
+                + " — prix : " + prix + " RS";
     }
 }

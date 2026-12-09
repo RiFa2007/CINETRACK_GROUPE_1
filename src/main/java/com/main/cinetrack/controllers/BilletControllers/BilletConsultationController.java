@@ -4,8 +4,8 @@ import com.main.cinetrack.controllers.MainController;
 import com.main.cinetrack.database.DataBaseConnexion;
 import com.main.cinetrack.model.Billet;
 import com.main.cinetrack.model.Seance;
-import com.main.cinetrack.repository.BilletRepository;   // À VÉRIFIER : je ne connais pas cette classe
-import com.main.cinetrack.service.BilletService;          // À VÉRIFIER : je ne connais pas cette classe
+import com.main.cinetrack.repository.BilletRepository;
+import com.main.cinetrack.service.BilletService;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -100,7 +100,7 @@ public class BilletConsultationController {
 
         if (billetService != null) {
             try {
-                // À ADAPTER : nom réel de la méthode de listing
+
                 List<Billet> duRepo = billetService.listerBillet();
                 if (duRepo != null && !duRepo.isEmpty()) {
                     listeBilletsObservable.addAll(duRepo);

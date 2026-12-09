@@ -219,8 +219,7 @@ public class BilletAjouterController {
         Billet nouveauBillet = new Billet(nb, tarifChoisi, placeChoisieObj, seanceChoisie);
 
         try {
-            // À ADAPTER : nom réel de la méthode d'ajout
-            billetService.ajouterBillet(nouveauBillet);
+            billetService.ajouterReservation(nouveauBillet);
         } catch (Exception e) {
             new Alert(Alert.AlertType.ERROR, "Impossible d'ajouter le billet : " + e.getMessage()).showAndWait();
             return;

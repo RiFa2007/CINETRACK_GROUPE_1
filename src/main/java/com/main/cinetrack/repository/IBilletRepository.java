@@ -5,6 +5,8 @@ import java.util.UUID;
 import com.main.cinetrack.model.Billet;
 import com.main.cinetrack.exception.PlaceReserveeException;
 import com.main.cinetrack.exception.PlacesInsuffisantesException;
+import com.main.cinetrack.model.Place;
+import com.main.cinetrack.model.Seance;
 
 public interface IBilletRepository {
 
@@ -21,4 +23,7 @@ public interface IBilletRepository {
     Billet findById(UUID id);
 
     List<Billet> findAll();
+
+    public boolean isPlaceDispo(Place place, Seance seance);
+
 }

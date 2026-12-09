@@ -1,9 +1,6 @@
 package com.main.cinetrack.repository;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -26,6 +23,12 @@ public class BilletRepository implements IBilletRepository {
     // Postgres ne sait traiter l'escape JDBC que pour les FUNCTION, pas les PROCEDURE.
     private static final String SQL_ACHETER_BILLET = "CALL acheter_billet(?, ?, ?, ?, ?, ?)";
 
+    private static final String SQL_UPDATE =
+            "UPDATE billets SET idseance = ?, idtarif = ?, nombre_de_client_admit = ? WHERE id = ?";
+
+    private static final String SQL_DELETE =
+            "DELETE FROM billets WHERE id = ?";
+
 
     private final String SQL_SELECT = "SELECT b.id AS id_billet, b.numero, b.nb_client_admis, " +      // nom de colonne supposé
                                         "b.rangee, b.colonne, " +                                      // "collone" dans ton code : à vérifier
@@ -43,6 +46,33 @@ public class BilletRepository implements IBilletRepository {
 
     public BilletRepository(DataBaseConnexion db) {
         this.db = db;
+    }
+
+
+    @Override
+    public boolean isPlaceDispo(Place place, Seance seance){
+        String sql = "SELECT COUNT(*) as placesDispo FROM billets WHERE " +
+                     "colonne = ? AND rangee = ? AND idseance = ? ";
+
+        try(Connection c = db.getConnection();
+            PreparedStatement stmt = c.prepareStatement(sql)){
+
+            stmt.setInt(1,place.getColonne());
+            stmt.setString(2,place.getRangee());
+            stmt.setInt(3,seance.getIdSeance());
+
+            ResultSet rs = stmt.executeQuery();
+
+            if(rs.next()){
+                return rs.getInt("placesDispo") < 1;
+            }
+            else{
+                throw new Exception("aucune place dans le ");
+            }
+
+        } catch (Exception e) {
+            throw new DaoException("Le compte est impossible",e);
+        }
     }
 
     @Override
@@ -96,12 +126,33 @@ public class BilletRepository implements IBilletRepository {
 
     @Override
     public void modifier(Billet billet) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        int idSeance = (billet.getSeance() != null) ? billet.getSeance().getIdSeance() : 0;
+        int idTarif = (billet.getTarif() != null) ? billet.getTarif().getIdTarif() : 0;
+
+        try (Connection connection = db.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(SQL_UPDATE)) {
+
+            stmt.setInt(1, idSeance);
+            stmt.setInt(2, idTarif);
+            stmt.setInt(3, billet.getNombreDeClient());
+            stmt.setObject(4, billet.getNumero());
+
+            stmt.executeUpdate();
+        } catch (Exception e) {
+            throw new DaoException("La base de donnée ne répond pas", e);
+        }
     }
 
     @Override
     public void supprimer(UUID id) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        try (Connection connection = db.getConnection();
+             PreparedStatement stmt = connection.prepareStatement(SQL_DELETE)) {
+
+            stmt.setObject(1, id);
+            stmt.executeUpdate();
+        } catch (Exception e) {
+            throw new DaoException("La base de donnée ne répond pas", e);
+        }
     }
 
     @Override

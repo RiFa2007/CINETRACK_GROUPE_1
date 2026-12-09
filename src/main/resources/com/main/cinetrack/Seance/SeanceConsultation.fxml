@@ -25,7 +25,7 @@
     <HBox alignment="CENTER_LEFT" spacing="15.0">
         <Label fx:id="titre" text="Gestion des séances" styleClass="titre-page"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button fx:id="AjouterSeance" text="+ Ajouter une séance" onAction="#ajouterAction" styleClass="btn-creer"/>
+        <Button fx:id="AjouterSeance" text="+ Ajouter une séance" onAction="#pageAjouter" styleClass="btn-creer"/>
     </HBox>
 
     <!-- Tableau des séances -->

@@ -7,7 +7,7 @@ import java.util.List;
 
 public class NavbarController {
 
-    public HBox homePage;
+    public HBox billetPage;
     public HBox seancePage;
     public HBox filmsPage;
     public HBox sallePage;
@@ -20,7 +20,7 @@ public class NavbarController {
 
     // Liste construite à l'appel, car les champs @FXML sont injectés après le constructeur
     private List<HBox> allItems() {
-        return Arrays.asList(homePage, seancePage, filmsPage, sallePage);
+        return Arrays.asList(billetPage, seancePage, filmsPage, sallePage);
     }
 
     private void setActive(HBox active) {
@@ -40,7 +40,7 @@ public class NavbarController {
         }
     }
 
-    public void goHome()  { navigateTo("home", homePage); }
+    public void goHome()  { navigateTo("Billet/BilletConsultation", billetPage); }
     public void goFilms() { navigateTo("film/film_consultation", filmsPage); }
     public void goSalle() { navigateTo("Salle/SalleConsultation", sallePage); }
     public void goSeance() { navigateTo("Seance/SeanceConsultation", seancePage); }

@@ -59,7 +59,7 @@ BEGIN
     END IF;
 
     -- 2) La place existe dans cette salle et n'est pas supprimée
-    SELECT COALESCE(idDeleted, FALSE)
+    SELECT COALESCE(isDeleted, FALSE)
       INTO v_place_isdeleted
       FROM places
      WHERE idsalle = p_id_salle AND rangee = p_rangee AND colonne = p_colonne;

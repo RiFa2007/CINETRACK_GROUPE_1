@@ -26,7 +26,7 @@
     <!-- Items du menu -->
 
     <!-- Home (actif) -->
-    <HBox alignment="CENTER_LEFT" onMouseClicked="#goHome" spacing="12" fx:id="homePage" style="-fx-background-color: #E8F0FE; -fx-background-radius: 8; -fx-padding: 10 14 10 14; -fx-border-color: #2E6BE6; -fx-border-width: 0 0 0 3; -fx-border-style: solid none none none; -fx-cursor: hand;">
+    <HBox alignment="CENTER_LEFT" onMouseClicked="#goHome" spacing="12" fx:id="billetPage" style="-fx-background-color: #E8F0FE; -fx-background-radius: 8; -fx-padding: 10 14 10 14; -fx-border-color: #2E6BE6; -fx-border-width: 0 0 0 3; -fx-border-style: solid none none none; -fx-cursor: hand;">
         <SVGPath content="M11 0 L22 6 V19 Q22 22 19 22 H3 Q0 22 0 19 V6 Z" styleClass="nav-icon nav-icon-filled" />
         <Label  text="Home" />
     </HBox>

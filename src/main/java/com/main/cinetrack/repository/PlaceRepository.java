@@ -20,15 +20,15 @@ public class PlaceRepository implements IPlaceRepository {
     // Suppression logique : une place supprimée pour de vrai effacerait aussi, via la
     // contrainte ON DELETE CASCADE, tous les billets déjà vendus pour cette place.
     private static final String SQL_SUPPRIMER =
-            "UPDATE places SET idDeleted = TRUE WHERE idSalle = ? AND rangee = ? AND colonne = ?";
+            "UPDATE places SET isDeleted = TRUE WHERE idSalle = ? AND rangee = ? AND colonne = ?";
 
     private static final String SQL_FIND_BY_ID =
-            "SELECT idSalle, rangee, colonne, idDeleted FROM places "
+            "SELECT idSalle, rangee, colonne, isDeleted FROM places "
                     + "WHERE idSalle = ? AND rangee = ? AND colonne = ?";
 
     private static final String SQL_FIND_ALL =
-            "SELECT idSalle, rangee, colonne, idDeleted FROM places "
-                    + "WHERE idDeleted IS NOT TRUE ORDER BY idSalle, rangee, colonne";
+            "SELECT idSalle, rangee, colonne, isDeleted FROM places "
+                    + "WHERE isDeleted IS NOT TRUE ORDER BY idSalle, rangee, colonne";
 
     private final DataBaseConnexion db;
 
@@ -110,6 +110,6 @@ public class PlaceRepository implements IPlaceRepository {
     private Place mapper(ResultSet rs) throws SQLException {
         int idSalle = rs.getInt("idSalle");
         Salle salle = new Salle(idSalle, null, 0, null);
-        return new Place(salle, rs.getString("rangee"), rs.getInt("colonne"), rs.getBoolean("idDeleted"));
+        return new Place(salle, rs.getString("rangee"), rs.getInt("colonne"), rs.getBoolean("isDeleted"));
     }
 }

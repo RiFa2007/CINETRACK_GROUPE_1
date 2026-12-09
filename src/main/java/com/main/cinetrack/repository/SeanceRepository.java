@@ -166,7 +166,7 @@ public class SeanceRepository implements ISeanceRepository {
     }
 
     // Mappers privés
-    private Seance mapperSeance(ResultSet rs) throws SQLException {
+    protected Seance mapperSeance(ResultSet rs) throws SQLException {
         try {
             LocalDate date = rs.getObject("dateSeance", LocalDate.class);
             LocalTime heure = rs.getObject("heure", LocalTime.class);
@@ -183,13 +183,13 @@ public class SeanceRepository implements ISeanceRepository {
         }
     }
 
-    private Salle mapperSalle(ResultSet rs) throws SQLException {
+    protected Salle mapperSalle(ResultSet rs) throws SQLException {
         return new Salle(rs.getString("nom_salle"),
                 rs.getInt("capacite"),
                 new SalleRepository(db).lireEquipement(rs.getArray("equipment")));
     }
 
-    private Film mapperFilm(ResultSet rs) throws SQLException {
+    protected Film mapperFilm(ResultSet rs) throws SQLException {
         return new Film(rs.getString("titre_film"),
                 rs.getString("genre_film"),
                 rs.getInt("duree"),

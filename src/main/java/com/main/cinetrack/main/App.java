@@ -1,6 +1,8 @@
 package com.main.cinetrack.main;
 
 import com.main.cinetrack.database.DataBaseConnexion;
+import com.main.cinetrack.repository.*;
+import com.main.cinetrack.service.*;
 import io.github.cdimascio.dotenv.Dotenv;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -44,4 +46,40 @@ public class App extends Application {
         FXMLLoader loader = new FXMLLoader(App.class.getResource("/com/main/cinetrack/" + fxml + ".fxml"));
         return loader.load();
     }
+    private static DataBaseConnexion getDatabaseConnection(){
+        Dotenv dotenv = Dotenv.load();
+        String url = dotenv.get("URL");
+        String user = dotenv.get("USER");
+        String password =  dotenv.get("PASSWORD");
+
+        return new DataBaseConnexion(url, user, password);
+    }
+
+    public static FilmService getFilmService(){
+        FilmRepository repository = new FilmRepository(getDatabaseConnection());
+        return new FilmService(repository);
+    }
+
+    public static SalleService getSalleSerivce(){
+        SalleRepository repository = new SalleRepository(getDatabaseConnection());
+        return new SalleService(repository);
+    }
+
+    public static SeanceService getSeanceService(){
+        SeanceRepository repository = new SeanceRepository(getDatabaseConnection());
+        SalleRepository repositorySalle = new SalleRepository(getDatabaseConnection());
+        FilmRepository repositoryFilm = new FilmRepository(getDatabaseConnection());
+        return new SeanceService(repository);
+    }
+
+    public static BilletService getBilletService(){
+        BilletRepository repository = new BilletRepository(getDatabaseConnection());
+        return new BilletService(repository);
+    }
+
+    public static TarifService getTarifService(){
+        TarifRepository repository = new TarifRepository(getDatabaseConnection());
+        return new TarifService(repository);
+    }
+
 }

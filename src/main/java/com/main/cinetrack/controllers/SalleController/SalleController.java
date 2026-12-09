@@ -73,7 +73,7 @@ public class SalleController {
         try {
             DataBaseConnexion db = new DataBaseConnexion();
             SalleRepository repo = new SalleRepository(db);
-            this.salleService = new SalleService(repo, null);
+            this.salleService = new SalleService(repo);
         } catch (Exception e) {
             // Si la base n'est pas encore connectée, on continue avec les données de test
             System.err.println("Info BD SalleService : " + e.getMessage());

@@ -58,7 +58,7 @@ public class SeanceFromController {
             DataBaseConnexion db = new DataBaseConnexion();
             seanceService = new SeanceService(new SeanceRepository(db), new FilmRepository(db), new SalleRepository(db));
             filmService = new FilmService(new FilmRepository(db));
-            salleService = new SalleService(new SalleRepository(db), new SeanceRepository(db));
+            salleService = new SalleService(new SalleRepository(db));
         } catch (Exception e) {
             System.err.println("Info BD SeanceFromController : " + e.getMessage());
         }

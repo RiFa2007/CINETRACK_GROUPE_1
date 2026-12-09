@@ -13,9 +13,9 @@ public class DataBaseConnexion {
 
     public DataBaseConnexion(String url,String user,String password) {
         Dotenv dotenv = Dotenv.load();
-        this.url = dotenv.get("URL");
-        this.user = dotenv.get("USER");
-        this.password =  dotenv.get("PASSWORD");
+        this.url = url;
+        this.user = user;
+        this.password =  password;
     }
 
     public Connection getConnection() throws SQLException, ClassNotFoundException {

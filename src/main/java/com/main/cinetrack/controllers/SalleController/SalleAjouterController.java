@@ -40,7 +40,7 @@ public class SalleAjouterController {
         try {
             DataBaseConnexion db = new DataBaseConnexion();
             SalleRepository repo = new SalleRepository(db);
-            this.salleService = new SalleService(repo, null);
+            this.salleService = new SalleService(repo);
         } catch (Exception e) {
             System.err.println("Info BD SalleAjouterController : " + e.getMessage());
         }

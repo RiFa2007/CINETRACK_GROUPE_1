@@ -19,7 +19,7 @@ public class SalleService {
     private final ISalleRepository salleRepository;
     private final ISeanceRepository seanceRepository;
 
-    public SalleService(ISalleRepository salleRepository, ISeanceRepository seanceRepository) {
+    public SalleService(ISalleRepository salleRepository) {
         this.salleRepository = salleRepository;
         this.seanceRepository = seanceRepository;
     }

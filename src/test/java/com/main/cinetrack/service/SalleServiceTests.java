@@ -72,7 +72,7 @@ public class SalleServiceTests {
 
     @BeforeEach
     public void setup() {
-        service = new SalleService(new FakeSalleRepository(), new FakeSeanceRepository());
+        service = new SalleService(new FakeSalleRepository());
     }
 
     @Test

@@ -2,7 +2,6 @@
 
 <?import javafx.geometry.*?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 
 <AnchorPane styleClass="form-root"
@@ -54,16 +53,6 @@
                         </HBox>
                     </VBox>
 
-                    <VBox spacing="10.0" GridPane.columnIndex="1" GridPane.rowIndex="5">
-                        <Label text="Image" styleClass="form-petit" />
-                        <HBox fx:id="zoneImage" styleClass="zone-image" alignment="CENTER_LEFT" spacing="18.0"
-                              onMouseClicked="#choisirImage">
-                            <ImageView fx:id="apercuImage" fitWidth="72.0" fitHeight="86.0" preserveRatio="true" />
-                            <Label fx:id="labelNomImage" text="Cliquez pour choisir une image" styleClass="form-nom-image" />
-                            <Region HBox.hgrow="ALWAYS" />
-                            <Region styleClass="icon-image" />
-                        </HBox>
-                    </VBox>
                 </GridPane>
 
                 <HBox alignment="CENTER_RIGHT" spacing="15.0">

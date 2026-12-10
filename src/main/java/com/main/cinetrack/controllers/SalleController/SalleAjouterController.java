@@ -1,12 +1,11 @@
 package com.main.cinetrack.controllers.SalleController;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
 import com.main.cinetrack.exception.CapaciteNegativeException;
 import com.main.cinetrack.exception.DaoException;
 import com.main.cinetrack.exception.NomInvalideException;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Salle;
-import com.main.cinetrack.repository.SalleRepository;
 import com.main.cinetrack.service.SalleService;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -38,9 +37,7 @@ public class SalleAjouterController {
     @FXML
     public void initialize() {
         try {
-            DataBaseConnexion db = new DataBaseConnexion();
-            SalleRepository repo = new SalleRepository(db);
-            this.salleService = new SalleService(repo);
+            this.salleService = App.getSalleService();
         } catch (Exception e) {
             System.err.println("Info BD SalleAjouterController : " + e.getMessage());
         }

@@ -1,9 +1,8 @@
 package com.main.cinetrack.controllers.SalleController;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Salle;
-import com.main.cinetrack.repository.SalleRepository;
 import com.main.cinetrack.service.SalleService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -71,9 +70,7 @@ public class SalleController {
 
     private void initialiserService() {
         try {
-            DataBaseConnexion db = new DataBaseConnexion();
-            SalleRepository repo = new SalleRepository(db);
-            this.salleService = new SalleService(repo);
+            this.salleService = App.getSalleService();
         } catch (Exception e) {
             // Si la base n'est pas encore connectée, on continue avec les données de test
             System.err.println("Info BD SalleService : " + e.getMessage());

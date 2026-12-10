@@ -1,14 +1,12 @@
 package com.main.cinetrack.controllers.BilletControllers;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Billet;
 import com.main.cinetrack.model.Place;
 import com.main.cinetrack.model.Seance;
-import com.main.cinetrack.repository.BilletRepository;   // À VÉRIFIER : je ne connais pas cette classe
-import com.main.cinetrack.repository.PlaceRepository;    // À VÉRIFIER : je ne connais pas cette classe
-import com.main.cinetrack.service.BilletService;          // À VÉRIFIER : je ne connais pas cette classe
-import com.main.cinetrack.service.PlaceService;           // À VÉRIFIER : je ne connais pas cette classe
+import com.main.cinetrack.service.BilletService;
+import com.main.cinetrack.service.PlaceService;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -58,10 +56,8 @@ public class SelectionPlaceController {
         }
 
         try {
-            DataBaseConnexion db = new DataBaseConnexion();
-            // À ADAPTER : constructeurs réels de PlaceService et BilletService
-            placeService = new PlaceService(new PlaceRepository(db));
-            billetService = new BilletService(new BilletRepository(db));
+            placeService = App.getPlaceService();
+            billetService = App.getBilletService();
         } catch (Exception e) {
             System.err.println("Info BD SelectionPlaceController : " + e.getMessage());
         }

@@ -1,10 +1,9 @@
 package com.main.cinetrack.controllers.BilletControllers;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Billet;
 import com.main.cinetrack.model.Seance;
-import com.main.cinetrack.repository.BilletRepository;
 import com.main.cinetrack.service.BilletService;
 
 import javafx.beans.property.SimpleStringProperty;
@@ -47,8 +46,7 @@ public class BilletConsultationController {
     @FXML
     public void initialize() {
         try {
-            // À ADAPTER : constructeur réel de BilletService
-            billetService = new BilletService(new BilletRepository(new DataBaseConnexion()));
+            billetService = App.getBilletService();
         } catch (Exception e) {
             System.err.println("Info BD BilletService : " + e.getMessage());
         }

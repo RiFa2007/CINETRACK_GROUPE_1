@@ -17,11 +17,9 @@ import com.main.cinetrack.repository.ISeanceRepository;
 public class SalleService {
 
     private final ISalleRepository salleRepository;
-    private final ISeanceRepository seanceRepository;
-
+    
     public SalleService(ISalleRepository salleRepository) {
         this.salleRepository = salleRepository;
-        this.seanceRepository = seanceRepository;
     }
 
     public void supprimerSalle(int id) throws SalleIntrouvableException {
@@ -73,25 +71,6 @@ public class SalleService {
         }
     }
 
-    /** Une salle est disponible si aucune séance n'y est prévue à cette date. */
-    public boolean disponibiliteSalle(int idSalle, Date date) {
-        if (idSalle <= 0 || date == null || seanceRepository == null) {
-            return false;
-        }
-        String dateRecherche = new SimpleDateFormat("yyyy-MM-dd").format(date);
-        List<Seance> seances = seanceRepository.findAll();
-        if (seances == null) {
-            return true;
-        }
-        for (Seance seance : seances) {
-            int seanceIdSalle = (seance.getSalle() != null) ? seance.getSalle().getIdSalle() : 0;
-            String seanceDate = (seance.getDateSeance() != null) ? seance.getDateSeance().toString() : null;
-            if (seanceIdSalle == idSalle && dateRecherche.equals(seanceDate)) {
-                return false;
-            }
-        }
-        return true;
-    }
 
     public List<Salle> listerSalle() {
         List<Salle> salles = salleRepository.findAll();

@@ -5,6 +5,7 @@ module com.main.cinetrack {
     requires io.github.cdimascio.dotenv.java;
     requires java.rmi;
     requires jfxtras.controls;
+    requires org.junit.jupiter.api;
 
     opens com.main.cinetrack to javafx.fxml;
     exports com.main.cinetrack.main;

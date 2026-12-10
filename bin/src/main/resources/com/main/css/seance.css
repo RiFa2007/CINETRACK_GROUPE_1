@@ -1,0 +1,168 @@
+/* ============================================================
+   Styles spécifiques aux Séances (Cinetrack)
+   S'utilise avec films.css (consultation) ou form.css (formulaire)
+   ============================================================ */
+
+/* ---------- Icône "menu" en haut à droite ---------- */
+.icon-menu {
+    -fx-background-color: #161616;
+    -fx-min-width: 24;
+    -fx-min-height: 24;
+    -fx-pref-width: 24;
+    -fx-pref-height: 24;
+    -fx-max-width: 24;
+    -fx-max-height: 24;
+    -fx-shape: "M3 18h13v-2H3v2zm0-5h10v-2H3v2zm0-7v2h13V6H3zm18 9.59L17.42 12 21 8.41 19.59 7l-5 5 5 5L21 15.59z";
+}
+
+/* ---------- Bouton "Ajouter une séance" (bleu, icône +) ---------- */
+.btn-ajout-seance {
+    -fx-background-color: #0f62fe;
+    -fx-background-radius: 0;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 20 12 14;
+    -fx-graphic-text-gap: 10;
+    -fx-cursor: hand;
+}
+
+.btn-ajout-seance:hover {
+    -fx-background-color: #0353e9;
+}
+
+.icon-plus-cercle {
+    -fx-background-color: white;
+    -fx-min-width: 18;
+    -fx-min-height: 18;
+    -fx-pref-width: 18;
+    -fx-pref-height: 18;
+    -fx-max-width: 18;
+    -fx-max-height: 18;
+    -fx-shape: "M13 7h-2v4H7v2h4v4h2v-4h4v-2h-4V7zm-1-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z";
+}
+
+/* ---------- Ligne de filtre (masquée par défaut) ---------- */
+.filtre-date-box {
+    -fx-padding: 0 0 0 2;
+}
+
+.chip:selected {
+    -fx-background-color: #2196F3;
+    -fx-text-fill: white;
+}
+
+.lien-effacer {
+    -fx-background-color: transparent;
+    -fx-text-fill: #2196F3;
+    -fx-font-size: 10px;
+    -fx-padding: 0 4 0 4;
+    -fx-cursor: hand;
+}
+
+.picker-filtre {
+    -fx-font-size: 11px;
+    -fx-pref-height: 24;
+}
+
+/* ---------- Message "aucune séance" ---------- */
+.table-view .placeholder .label {
+    -fx-text-fill: #888888;
+    -fx-font-size: 11px;
+}
+
+/* ============================================================
+   Formulaire "Créer une séance"
+   ============================================================ */
+.seance-card {
+    -fx-background-color: white;
+    -fx-border-color: #dde1e6;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 24 30 24 30;
+}
+
+.seance-form-titre {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #161616;
+}
+
+.seance-form-sous-titre {
+    -fx-font-size: 11px;
+    -fx-text-fill: #6f6f6f;
+}
+
+.seance-label {
+    -fx-font-size: 11px;
+    -fx-text-fill: #161616;
+}
+
+.seance-aide {
+    -fx-font-size: 9px;
+    -fx-text-fill: #6f6f6f;
+}
+
+/* Les champs de la maquette sont plus compacts que ceux de form.css */
+.seance-card .form-champ {
+    -fx-font-size: 12px;
+    -fx-padding: 10 12 10 12;
+}
+
+.seance-card .choice-box.form-champ {
+    -fx-padding: 6 8 6 4;
+}
+
+/* DatePicker : on garde le fond gris du champ, sans cadre interne */
+.seance-card .date-picker.form-champ {
+    -fx-padding: 0;
+}
+
+.seance-card .date-picker.form-champ .text-field,
+.seance-card .date-picker.form-champ .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+/* Champ heure : icône horloge + TextField transparent */
+.champ-heure {
+    -fx-padding: 0 12 0 12;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.champ-heure .text-field {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-font-size: 12px;
+    -fx-padding: 10 0 10 0;
+}
+
+.icon-horloge {
+    -fx-background-color: #393939;
+    -fx-min-width: 14;
+    -fx-min-height: 14;
+    -fx-pref-width: 14;
+    -fx-pref-height: 14;
+    -fx-max-width: 14;
+    -fx-max-height: 14;
+    -fx-shape: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z";
+}
+
+.btn-creer-seance {
+    -fx-background-color: #0f62fe;
+    -fx-background-radius: 0;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 24 12 24;
+    -fx-cursor: hand;
+}
+
+.btn-creer-seance:hover {
+    -fx-background-color: #0353e9;
+}

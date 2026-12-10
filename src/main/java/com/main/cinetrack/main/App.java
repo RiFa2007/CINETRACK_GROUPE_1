@@ -60,16 +60,17 @@ public class App extends Application {
         return new FilmService(repository);
     }
 
-    public static SalleService getSalleSerivce(){
+    public static SalleService getSalleService(){
         SalleRepository repository = new SalleRepository(getDatabaseConnection());
         return new SalleService(repository);
     }
 
     public static SeanceService getSeanceService(){
-        SeanceRepository repository = new SeanceRepository(getDatabaseConnection());
-        SalleRepository repositorySalle = new SalleRepository(getDatabaseConnection());
-        FilmRepository repositoryFilm = new FilmRepository(getDatabaseConnection());
-        return new SeanceService(repository);
+        DataBaseConnexion connection = getDatabaseConnection();
+        SeanceRepository repository = new SeanceRepository(connection);
+        SalleRepository repositorySalle = new SalleRepository(connection);
+        FilmRepository repositoryFilm = new FilmRepository(connection);
+        return new SeanceService(repository, repositoryFilm, repositorySalle);
     }
 
     public static BilletService getBilletService(){
@@ -80,6 +81,21 @@ public class App extends Application {
     public static TarifService getTarifService(){
         TarifRepository repository = new TarifRepository(getDatabaseConnection());
         return new TarifService(repository);
+    }
+
+    public static PlaceService getPlaceService(){
+        PlaceRepository repository = new PlaceRepository(getDatabaseConnection());
+        return new PlaceService(repository);
+    }
+
+    public static AuthService getAuthService(){
+        UtilisateurRepository repository = new UtilisateurRepository(getDatabaseConnection());
+        return new AuthService(repository);
+    }
+
+    public static UtilisateurService getUtilisateurService(){
+        UtilisateurRepository repository = new UtilisateurRepository(getDatabaseConnection());
+        return new UtilisateurService(repository);
     }
 
 }

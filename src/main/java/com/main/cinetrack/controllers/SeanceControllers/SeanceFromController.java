@@ -1,18 +1,15 @@
 package com.main.cinetrack.controllers.SeanceControllers;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
 import com.main.cinetrack.exception.DaoException;
 import com.main.cinetrack.exception.FilmIntrouvableException;
 import com.main.cinetrack.exception.SalleIntrouvableException;
 import com.main.cinetrack.exception.SalleOccupeeException;
 import com.main.cinetrack.exception.SeanceInvalideException;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Film;
 import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.model.Seance;
-import com.main.cinetrack.repository.FilmRepository;
-import com.main.cinetrack.repository.SalleRepository;
-import com.main.cinetrack.repository.SeanceRepository;
 import com.main.cinetrack.service.FilmService;
 import com.main.cinetrack.service.SalleService;
 import com.main.cinetrack.service.SeanceService;
@@ -55,10 +52,9 @@ public class SeanceFromController {
     @FXML
     public void initialize() {
         try {
-            DataBaseConnexion db = new DataBaseConnexion();
-            seanceService = new SeanceService(new SeanceRepository(db), new FilmRepository(db), new SalleRepository(db));
-            filmService = new FilmService(new FilmRepository(db));
-            salleService = new SalleService(new SalleRepository(db));
+            seanceService = App.getSeanceService();
+            filmService = App.getFilmService();
+            salleService = App.getSalleService();
         } catch (Exception e) {
             System.err.println("Info BD SeanceFromController : " + e.getMessage());
         }

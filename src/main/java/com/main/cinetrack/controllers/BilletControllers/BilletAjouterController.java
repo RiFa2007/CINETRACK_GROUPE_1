@@ -1,19 +1,14 @@
 package com.main.cinetrack.controllers.BilletControllers;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Billet;
 import com.main.cinetrack.model.Place;
 import com.main.cinetrack.model.Seance;
 import com.main.cinetrack.model.Tarif;
-import com.main.cinetrack.repository.BilletRepository;   // À VÉRIFIER : je ne connais pas cette classe
-import com.main.cinetrack.repository.SalleRepository;
-import com.main.cinetrack.repository.FilmRepository;
-import com.main.cinetrack.repository.SeanceRepository;
-import com.main.cinetrack.repository.TarifRepository;    // À VÉRIFIER : je ne connais pas cette classe
-import com.main.cinetrack.service.BilletService;          // À VÉRIFIER : je ne connais pas cette classe
+import com.main.cinetrack.service.BilletService;
 import com.main.cinetrack.service.SeanceService;
-import com.main.cinetrack.service.TarifService;           // À VÉRIFIER : je ne connais pas cette classe
+import com.main.cinetrack.service.TarifService;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -57,11 +52,9 @@ public class BilletAjouterController {
     @FXML
     public void initialize() {
         try {
-            DataBaseConnexion db = new DataBaseConnexion();
-            seanceService = new SeanceService(new SeanceRepository(db), new FilmRepository(db), new SalleRepository(db));
-            // À ADAPTER : constructeurs réels de TarifService et BilletService
-            tarifService = new TarifService(new TarifRepository(db));
-            billetService = new BilletService(new BilletRepository(db));
+            seanceService = App.getSeanceService();
+            tarifService = App.getTarifService();
+            billetService = App.getBilletService();
         } catch (Exception e) {
             System.err.println("Info BD BilletAjouterController : " + e.getMessage());
         }

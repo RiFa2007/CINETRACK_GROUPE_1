@@ -1,10 +1,9 @@
 package com.main.cinetrack.controllers.FilmControllers;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
 import com.main.cinetrack.enums.FiltreFilm;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Film;
-import com.main.cinetrack.repository.FilmRepository;
 import com.main.cinetrack.service.FilmService;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -46,7 +45,7 @@ public class FilmConsultationController {
     @FXML
     public void initialize() {
         try {
-            service = new FilmService(new FilmRepository(new DataBaseConnexion()));
+            service = App.getFilmService();
         } catch (Exception e) {
             System.err.println("Info BD FilmService : " + e.getMessage());
         }

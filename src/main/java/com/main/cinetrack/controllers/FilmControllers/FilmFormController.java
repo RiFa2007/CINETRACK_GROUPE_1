@@ -1,15 +1,14 @@
 package com.main.cinetrack.controllers.FilmControllers;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
 import com.main.cinetrack.exception.DaoException;
 import com.main.cinetrack.exception.DureeInvalideException;
 import com.main.cinetrack.exception.FilmException;
 import com.main.cinetrack.exception.GenreInvalideException;
 import com.main.cinetrack.exception.NoteInvalideException;
 import com.main.cinetrack.exception.TitreInvalideException;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Film;
-import com.main.cinetrack.repository.FilmRepository;
 import com.main.cinetrack.service.FilmService;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -52,7 +51,7 @@ public class FilmFormController {
     @FXML
     public void initialize() {
         try {
-            service = new FilmService(new FilmRepository(new DataBaseConnexion()));
+            service = App.getFilmService();
         } catch (Exception e) {
             System.err.println("Info BD FilmFormController : " + e.getMessage());
         }

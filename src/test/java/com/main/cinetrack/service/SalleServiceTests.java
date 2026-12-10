@@ -60,16 +60,6 @@ public class SalleServiceTests {
         }
     }
 
-    private static class FakeSeanceRepository implements ISeanceRepository {
-        @Override public void ajouter(Seance seance) {}
-        @Override public void modifier(Seance seance) {}
-        @Override public void supprimer(int id) {}
-        @Override public Seance findById(int id) { return null; }
-        @Override public List<Seance> findAll() { return new ArrayList<>(); }
-        @Override public List<Seance> findByDate(String date) { return new ArrayList<>(); }
-        @Override public List<Seance> troisProchaineSeance() { return new ArrayList<>(); }
-    }
-
     @BeforeEach
     public void setup() {
         service = new SalleService(new FakeSalleRepository());

@@ -24,11 +24,6 @@
                     <TextField fx:id="bar_de_recherche" promptText="Rechercher un film..." styleClass="search-field" HBox.hgrow="ALWAYS"/>
                 </children>
             </HBox>
-            <Button fx:id="btnFiltre" styleClass="btn-filtre" onAction="#onBoutonFiltre">
-                <graphic>
-                    <Region styleClass="icon-filtre"/>
-                </graphic>
-            </Button>
         </children>
     </HBox>
 

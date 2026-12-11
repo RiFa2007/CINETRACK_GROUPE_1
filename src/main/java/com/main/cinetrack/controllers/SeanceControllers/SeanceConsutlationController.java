@@ -97,17 +97,25 @@ public class SeanceConsutlationController {
         colloneHeure.setCellValueFactory(new PropertyValueFactory<>("heure"));
         collonePlaces.setCellValueFactory(new PropertyValueFactory<>("placesDispo"));
 
-        ajouterAction();
+        configurerColonneAction();
     }
 
-    public void ajouterAction() {
+    /** Colonne d'actions : boutons Modifier et Supprimer. */
+    private void configurerColonneAction() {
         colloneAction.setCellFactory(col -> new TableCell<Seance, Void>() {
+            private final Button btnModifier = new Button("Modifier");
             private final Button btnSuppr = new Button("Supprimer");
-            private final HBox conteneur = new HBox(8, btnSuppr);
+            private final HBox conteneur = new HBox(8, btnModifier, btnSuppr);
 
             {
+                btnModifier.getStyleClass().add("btn-modifier");
                 btnSuppr.getStyleClass().add("btn-supprimer");
                 conteneur.getStyleClass().add("box-actions");
+
+                btnModifier.setOnAction(event -> {
+                    Seance seance = getTableView().getItems().get(getIndex());
+                    modifier(seance);
+                });
 
                 btnSuppr.setOnAction(event -> {
                     Seance seance = getTableView().getItems().get(getIndex());
@@ -171,9 +179,25 @@ public class SeanceConsutlationController {
         ListSeance.setItems(listeSeancesObservable);
     }
 
+    /** Ouvre le formulaire en mode création. */
     @FXML
     public void pageAjouter() throws IOException {
+        SeanceFromController.setSeanceAModifier(null);
         MainController.changePage("Seance/SeanceAjouter");
+    }
+
+    /** Ouvre le formulaire en mode modification. */
+    private void modifier(Seance seance) {
+        SeanceFromController.setSeanceAModifier(seance);
+        ouvrirFormulaire();
+    }
+
+    private void ouvrirFormulaire() {
+        try {
+            MainController.changePage("Seance/SeanceAjouter");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void supprimerSeance(Seance seance) {

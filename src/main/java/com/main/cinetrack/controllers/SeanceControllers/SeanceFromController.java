@@ -15,35 +15,38 @@ import com.main.cinetrack.service.SalleService;
 import com.main.cinetrack.service.SeanceService;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.util.StringConverter;
 
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 /**
- * Contrôleur du formulaire d'ajout d'une séance.
+ * Contrôleur du formulaire de création / modification d'une séance.
  */
 public class SeanceFromController {
 
-    @FXML
-    private ChoiceBox<Film> Film;
+    // Séance en cours de modification (null = création). Renseignée par la page liste.
+    private static Seance seanceAModifier;
 
-    @FXML
-    private ChoiceBox<Salle> Salle;
+    public static void setSeanceAModifier(Seance seance) {
+        seanceAModifier = seance;
+    }
 
-    @FXML
-    private DatePicker Date;
-
-    @FXML
-    private TextField Heure;
-
-    @FXML
-    private TextField nb_place_disponible;
+    @FXML private Label titreForm;
+    @FXML private ChoiceBox<Film> Film;
+    @FXML private ChoiceBox<Salle> Salle;
+    @FXML private DatePicker Date;
+    @FXML private TextField Heure;
+    @FXML private TextField nb_place_disponible;
+    @FXML private Button btnValider;
 
     private SeanceService seanceService;
     private FilmService filmService;
@@ -62,11 +65,14 @@ public class SeanceFromController {
         configurerAffichageChoix();
         chargerFilmsEtSalles();
 
-        if (Date != null) {
+        if (seanceAModifier != null) {
+            preRemplir(seanceAModifier);
+        } else if (Date != null) {
             Date.setValue(LocalDate.now());
         }
 
-        // Remplit automatiquement les places disponibles avec la capacité de la salle choisie
+        // Listener ajouté APRÈS le pré-remplissage pour ne pas écraser
+        // le nombre de places d'une séance en modification
         if (Salle != null) {
             Salle.getSelectionModel().selectedItemProperty().addListener((obs, anc, nouv) -> {
                 if (nouv != null && nb_place_disponible != null) {
@@ -129,8 +135,23 @@ public class SeanceFromController {
         }
     }
 
+    private void preRemplir(Seance s) {
+        titreForm.setText("Modifier la séance");
+        btnValider.setText("Enregistrer");
+        Date.setValue(s.getDateSeance());
+        Heure.setText(s.getHeure() != null ? s.getHeure().toString() : "");
+        nb_place_disponible.setText(String.valueOf(s.getPlacesDispo()));
+        // On retrouve le film et la salle de la liste par leur nom
+        for (Film f : Film.getItems()) {
+            if (s.getFilm() != null && f.getTitre().equals(s.getFilm().getTitre())) Film.setValue(f);
+        }
+        for (Salle sa : Salle.getItems()) {
+            if (s.getSalle() != null && sa.getNom().equals(s.getSalle().getNom())) Salle.setValue(sa);
+        }
+    }
+
     @FXML
-    public void Ajouter() {
+    public void valider() {
         Film filmChoisi = (Film != null) ? Film.getValue() : null;
         Salle salleChoisie = (Salle != null) ? Salle.getValue() : null;
         LocalDate dateChoisie = (Date != null) ? Date.getValue() : null;
@@ -147,8 +168,17 @@ public class SeanceFromController {
         int places;
         try {
             places = Integer.parseInt(placesTxt);
+            if (places < 0) throw new NumberFormatException();
         } catch (NumberFormatException e) {
-            new Alert(Alert.AlertType.WARNING, "Le nombre de places doit être un entier valide.").showAndWait();
+            new Alert(Alert.AlertType.WARNING, "Le nombre de places doit être un entier positif.").showAndWait();
+            return;
+        }
+
+        LocalTime heureChoisie;
+        try {
+            heureChoisie = LocalTime.parse(heureTxt);
+        } catch (DateTimeParseException e) {
+            new Alert(Alert.AlertType.WARNING, "L'heure doit être au format HH:mm (ex : 20:30).").showAndWait();
             return;
         }
 
@@ -157,26 +187,19 @@ public class SeanceFromController {
             return;
         }
 
-        LocalTime heureChoisie;
         try {
-            heureChoisie = LocalTime.parse(heureTxt);
-        } catch (Exception e) {
-            new Alert(Alert.AlertType.WARNING, "L'heure doit être au format HH:mm.").showAndWait();
-            return;
-        }
-
-        Seance nouvelleSeance = new Seance(
-                filmChoisi,
-                salleChoisie,
-                dateChoisie,
-                heureChoisie,
-                places
-        );
-
-        try {
-            seanceService.ajouterSeance(nouvelleSeance);
+            if (seanceAModifier == null) {
+                seanceService.ajouterSeance(new Seance(filmChoisi, salleChoisie, dateChoisie, heureChoisie, places));
+            } else {
+                seanceAModifier.setFilm(filmChoisi);
+                seanceAModifier.setSalle(salleChoisie);
+                seanceAModifier.setDateSeance(dateChoisie);
+                seanceAModifier.setHeure(heureChoisie);
+                seanceAModifier.setPlacesDispo(places);
+                seanceService.modifierSeance(seanceAModifier); // voir remarque ci-dessous
+            }
         } catch (SeanceInvalideException | SalleOccupeeException
-                | FilmIntrouvableException | SalleIntrouvableException e) {
+                 | FilmIntrouvableException | SalleIntrouvableException e) {
             new Alert(Alert.AlertType.WARNING, e.getMessage()).showAndWait();
             return;
         } catch (DaoException | java.sql.SQLException | ClassNotFoundException e) {
@@ -184,18 +207,17 @@ public class SeanceFromController {
             return;
         }
 
-        Alert alerte = new Alert(Alert.AlertType.INFORMATION, "La séance a été ajoutée avec succès !");
+        Alert alerte = new Alert(Alert.AlertType.INFORMATION,
+                seanceAModifier == null ? "La séance a été ajoutée avec succès !"
+                        : "La séance a été modifiée avec succès !");
         alerte.setHeaderText(null);
         alerte.showAndWait();
-        retourConsultation();
-    }
-
-    public void Modifier() {
-        Ajouter();
+        retour();
     }
 
     @FXML
-    public void retourConsultation() {
+    public void retour() {
+        seanceAModifier = null;
         try {
             MainController.changePage("Seance/SeanceConsultation");
         } catch (IOException e) {

@@ -1,7 +1,8 @@
 package com.main.cinetrack.repository;
 
+import com.main.cinetrack.model.Tarif;
+
 import java.util.List;
-import com.main.cinetrack.enums.Tarif;
 
 public interface ITarifRepository {
 

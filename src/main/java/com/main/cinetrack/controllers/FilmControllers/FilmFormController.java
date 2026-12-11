@@ -1,13 +1,14 @@
 package com.main.cinetrack.controllers.FilmControllers;
 
-import com.main.cinetrack.database.DataBaseConnexion;
+import com.main.cinetrack.controllers.MainController;
+import com.main.cinetrack.exception.DaoException;
 import com.main.cinetrack.exception.DureeInvalideException;
 import com.main.cinetrack.exception.FilmException;
 import com.main.cinetrack.exception.GenreInvalideException;
 import com.main.cinetrack.exception.NoteInvalideException;
 import com.main.cinetrack.exception.TitreInvalideException;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Film;
-import com.main.cinetrack.repository.FilmRepository;
 import com.main.cinetrack.service.FilmService;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
@@ -17,6 +18,7 @@ import javafx.scene.layout.HBox;
 import javafx.stage.FileChooser;
 
 import java.io.File;
+import java.io.IOException;
 
 public class FilmFormController {
 
@@ -44,10 +46,16 @@ public class FilmFormController {
     private int note = 0;
     private String cheminImage = null;
 
-    private final FilmService service = new FilmService(new FilmRepository(new DataBaseConnexion()));
+    private FilmService service;
 
     @FXML
     public void initialize() {
+        try {
+            service = App.getFilmService();
+        } catch (Exception e) {
+            System.err.println("Info BD FilmFormController : " + e.getMessage());
+        }
+
         // Création des 10 étoiles cliquables
         for (int i = 0; i < 10; i++) {
             Label etoile = new Label("☆");
@@ -82,12 +90,17 @@ public class FilmFormController {
 
     @FXML
     private void ajouterFilm() {
-        String titre = champTitre.getText().trim();
-        String genre = champGenre.getText().trim();
-        String synopsis = champSynopsis.getText().trim();
+        String titre = (champTitre.getText() != null) ? champTitre.getText().trim() : "";
+        String genre = (champGenre.getText() != null) ? champGenre.getText().trim() : "";
+        String synopsis = (champSynopsis.getText() != null) ? champSynopsis.getText().trim() : "";
 
         if (titre.isEmpty() || genre.isEmpty()) {
             new Alert(Alert.AlertType.WARNING, "Le titre et le genre sont obligatoires.").showAndWait();
+            return;
+        }
+
+        if (service == null) {
+            new Alert(Alert.AlertType.ERROR, "Impossible de se connecter au service Films.").showAndWait();
             return;
         }
 
@@ -97,6 +110,7 @@ public class FilmFormController {
             service.ajouterFilm(film);
             new Alert(Alert.AlertType.INFORMATION, "Film ajouté avec succès.").showAndWait();
             clearInputs();
+            retourConsultation();
         } catch (NumberFormatException e) {
             new Alert(Alert.AlertType.WARNING, "La durée doit être un nombre entier.").showAndWait();
         } catch (TitreInvalideException e) {
@@ -108,8 +122,18 @@ public class FilmFormController {
         } catch (GenreInvalideException e) {
             new Alert(Alert.AlertType.WARNING, "Le genre est invalide.").showAndWait();
         } catch (FilmException e) {
-            // Autres cas : film invalide ou titre déjà existant
             new Alert(Alert.AlertType.WARNING, e.getMessage()).showAndWait();
+        } catch (DaoException e) {
+            new Alert(Alert.AlertType.ERROR, "Erreur base de données : " + e.getMessage()).showAndWait();
+        }
+    }
+
+    @FXML
+    public void retourConsultation() {
+        try {
+            MainController.changePage("film/film_consultation");
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
@@ -119,5 +143,12 @@ public class FilmFormController {
         champDuree.clear();
         champGenre.clear();
         definirNote(0);
+        cheminImage = null;
+        if (apercuImage != null) {
+            apercuImage.setImage(null);
+        }
+        if (labelNomImage != null) {
+            labelNomImage.setText("Cliquez pour choisir une image");
+        }
     }
 }

@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 
 <VBox styleClass="root-pane" prefHeight="583.0" prefWidth="676.0" spacing="20.0"
-      xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../../css/films.css"
+      xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../../css/films.css, @../../css/salle.css"
       fx:controller="com.main.cinetrack.controllers.FilmControllers.FilmConsultationController">
     <padding>
         <Insets bottom="30.0" left="30.0" right="30.0" top="30.0"/>
@@ -21,10 +21,10 @@
             <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8.0" HBox.hgrow="ALWAYS">
                 <children>
                     <Region styleClass="icon-search"/>
-                    <TextField fx:id="bar_de_recherche" styleClass="search-field" HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="bar_de_recherche" promptText="Rechercher un film..." styleClass="search-field" HBox.hgrow="ALWAYS"/>
                 </children>
             </HBox>
-            <Button fx:id="btnFiltre" styleClass="btn-filtre">
+            <Button fx:id="btnFiltre" styleClass="btn-filtre" onAction="#onBoutonFiltre">
                 <graphic>
                     <Region styleClass="icon-filtre"/>
                 </graphic>
@@ -41,13 +41,13 @@
                     <Insets left="30.0"/>
                 </HBox.margin>
             </Label>
-            <ToggleButton fx:id="btnGenre" text="Fitre par genre" styleClass="chip" toggleGroup="$groupeFiltre"/>
-            <ToggleButton fx:id="btnTitre" text="Fitre par titre" styleClass="chip" toggleGroup="$groupeFiltre"/>
+            <ToggleButton fx:id="btnGenre" text="Filtre par genre" styleClass="chip" toggleGroup="$groupeFiltre" onAction="#onFiltreChange"/>
+            <ToggleButton fx:id="btnTitre" text="Filtre par titre" styleClass="chip" toggleGroup="$groupeFiltre" onAction="#onFiltreChange"/>
         </children>
     </HBox>
 
     <VBox>
-        <Button onAction="#PageAjout" text="Ajouter un film"/>
+        <Button onAction="#PageAjout" text=" + Ajouter un film" styleClass="btn-creer"/>
     </VBox>
 
     <!-- Tableau (remplace les cartes) -->

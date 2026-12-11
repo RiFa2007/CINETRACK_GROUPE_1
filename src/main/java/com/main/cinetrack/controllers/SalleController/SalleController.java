@@ -1,9 +1,8 @@
 package com.main.cinetrack.controllers.SalleController;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Salle;
-import com.main.cinetrack.repository.SalleRepository;
 import com.main.cinetrack.service.SalleService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -71,9 +70,7 @@ public class SalleController {
 
     private void initialiserService() {
         try {
-            DataBaseConnexion db = new DataBaseConnexion();
-            SalleRepository repo = new SalleRepository(db);
-            this.salleService = new SalleService(repo, null);
+            this.salleService = App.getSalleService();
         } catch (Exception e) {
             // Si la base n'est pas encore connectée, on continue avec les données de test
             System.err.println("Info BD SalleService : " + e.getMessage());
@@ -150,13 +147,6 @@ public class SalleController {
             } catch (Exception e) {
                 System.err.println("Impossible de charger les salles depuis la BD : " + e.getMessage());
             }
-        }
-
-        // Si la base est vide ou injoignable, on injecte des données par défaut pour l'affichage
-        if (toutesLesSalles.isEmpty()) {
-            toutesLesSalles.add(new Salle(1, "Salle 1 - Grand Écran", 200, "Dolby Atmos, 4K Laser"));
-            toutesLesSalles.add(new Salle(2, "Salle 2 - Standard", 120, "Son 7.1, Numérique"));
-            toutesLesSalles.add(new Salle(3, "Salle 3 - 3D Passion", 80, "RealD 3D, Son 5.1"));
         }
 
         afficherSalles(toutesLesSalles);

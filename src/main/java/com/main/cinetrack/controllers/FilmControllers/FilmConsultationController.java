@@ -1,18 +1,17 @@
 package com.main.cinetrack.controllers.FilmControllers;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
 import com.main.cinetrack.enums.FiltreFilm;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Film;
-import com.main.cinetrack.repository.FilmRepository;
 import com.main.cinetrack.service.FilmService;
 import javafx.collections.FXCollections;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class FilmConsultationController {
@@ -40,21 +39,23 @@ public class FilmConsultationController {
     @FXML
     private TableColumn<Film, Double> colNote;
 
-    private final FilmService service = new FilmService(new FilmRepository(new DataBaseConnexion()));
+    private final List<Film> tousLesFilms = new ArrayList<>();
+    private FilmService service;
 
-    // ----- Appelée automatiquement au chargement du FXML -----
     @FXML
     public void initialize() {
-        // System.out.println(service.listeFilm().get(0));
+        try {
+            service = App.getFilmService();
+        } catch (Exception e) {
+            System.err.println("Info BD FilmService : " + e.getMessage());
+        }
 
-        // 1. Lier chaque colonne à un getter de Film
         colTitre.setCellValueFactory(new PropertyValueFactory<>("titre"));
         colGenre.setCellValueFactory(new PropertyValueFactory<>("genre"));
         colDuree.setCellValueFactory(new PropertyValueFactory<>("dureeFormatee"));
         colSynopsis.setCellValueFactory(new PropertyValueFactory<>("synopsis"));
         colNote.setCellValueFactory(new PropertyValueFactory<>("note"));
 
-        // 2. Afficher la note sous la forme "★ 4.8"
         colNote.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(Double note, boolean empty) {
@@ -69,28 +70,68 @@ public class FilmConsultationController {
             }
         });
 
-        // 3. Afficher les films
+        chargerFilms();
         afficherFilms();
 
-        bar_de_recherche.textProperty().addListener((obs, ancien, nouveau) -> afficherFilms());
-
+        if (bar_de_recherche != null) {
+            bar_de_recherche.textProperty().addListener((obs, ancien, nouveau) -> afficherFilms());
+        }
     }
 
-    // ----- Affichage du tableau selon la recherche et le filtre -----
+    private void chargerFilms() {
+        tousLesFilms.clear();
+        if (service != null) {
+            try {
+                List<Film> duRepo = service.listeFilm();
+                if (duRepo != null) {
+                    tousLesFilms.addAll(duRepo);
+                }
+            } catch (Exception e) {
+                System.err.println("Impossible de charger les films depuis la BD : " + e.getMessage());
+            }
+        }
+    }
+
     private void afficherFilms() {
-        String recherche = bar_de_recherche.getText().toLowerCase().trim();
+        String recherche = (bar_de_recherche != null && bar_de_recherche.getText() != null)
+                ? bar_de_recherche.getText().toLowerCase().trim()
+                : "";
         List<Film> resultat;
 
         if (recherche.isEmpty()) {
-            resultat = service.listeFilm();
+            resultat = new ArrayList<>(tousLesFilms);
+        } else if (service != null) {
+            try {
+                FiltreFilm filtre = (btnGenre != null && btnGenre.isSelected())
+                        ? FiltreFilm.GENRE
+                        : FiltreFilm.TITRE;
+                resultat = service.rechercherFilm(filtre, recherche);
+            } catch (Exception e) {
+                resultat = filtrerEnMemoire(recherche);
+            }
         } else {
-            FiltreFilm filtre = btnGenre.isSelected() ? FiltreFilm.GENRE : FiltreFilm.TITRE;
-            resultat = service.rechercherFilm(filtre, recherche);
+            resultat = filtrerEnMemoire(recherche);
         }
         tableFilms.setItems(FXCollections.observableArrayList(resultat));
     }
 
-    // ----- Actions liées aux pastilles et au bouton filtre -----
+    private List<Film> filtrerEnMemoire(String recherche) {
+        List<Film> resultat = new ArrayList<>();
+        boolean parGenre = (btnGenre != null && btnGenre.isSelected());
+        for (Film f : tousLesFilms) {
+            String champ = parGenre ? f.getGenre() : f.getTitre();
+            if (champ != null && champ.toLowerCase().contains(recherche)) {
+                resultat.add(f);
+            }
+        }
+        return resultat;
+    }
+
+    public void refresh() {
+        chargerFilms();
+        afficherFilms();
+    }
+
     @FXML
     private void onFiltreChange() {
         afficherFilms();
@@ -98,7 +139,7 @@ public class FilmConsultationController {
 
     @FXML
     private void onBoutonFiltre() {
-        // TODO : ouvrir une fenêtre de filtres avancés si besoin
+        afficherFilms();
     }
 
     public void PageAjout() throws IOException {

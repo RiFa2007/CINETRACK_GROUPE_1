@@ -1,0 +1,57 @@
+/* ============================================================
+   Styles spécifiques aux Salles (Cinetrack)
+   ============================================================ */
+
+/* Badge pour l'affichage de la capacité (places) */
+.badge-capacite {
+    -fx-background-color: #e8f0fe;
+    -fx-background-radius: 12;
+    -fx-text-fill: #1a73e8;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+    -fx-padding: 3 10 3 10;
+    -fx-alignment: CENTER;
+}
+
+/* Badge pour les équipements */
+.badge-equipement {
+    -fx-background-color: #f1f3f4;
+    -fx-background-radius: 8;
+    -fx-text-fill: #3c4043;
+    -fx-font-size: 11px;
+    -fx-padding: 2 8 2 8;
+}
+
+/* Bouton retour du formulaire */
+.btn-retour {
+    -fx-background-color: #e0e0e0;
+    -fx-text-fill: #333333;
+    -fx-font-size: 13px;
+    -fx-padding: 14 24 14 24;
+    -fx-cursor: hand;
+    -fx-background-radius: 0;
+}
+
+.btn-retour:hover {
+    -fx-background-color: #d0d0d0;
+}
+
+/* Espacement horizontal des boutons d'actions dans le tableau */
+.box-actions {
+    -fx-alignment: CENTER_LEFT;
+    -fx-spacing: 8;
+}
+
+/* Bouton bleu « + Ajouter une salle » (même style que dans form.css) */
+.btn-creer {
+    -fx-background-color: #0f62fe;
+    -fx-background-radius: 0;
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+    -fx-padding: 12 24 12 24;
+    -fx-cursor: hand;
+}
+
+.btn-creer:hover {
+    -fx-background-color: #0353e9;
+}

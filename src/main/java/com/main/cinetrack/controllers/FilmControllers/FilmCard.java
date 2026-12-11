@@ -43,7 +43,7 @@ public class FilmCard {
         title.setText(film.getTitre());
         description.setText(film.getSynopsis());
         note.setText(String.valueOf(film.getNote()));
-        if (imageFilm != null || !Objects.equals(film.getImagePath(), "") || film.getImagePath() != null) {
+        if (imageFilm != null && film.getImagePath() != null && !film.getImagePath().isEmpty()) {
             try{
                 imageFilm.setImage(new Image(
                         Objects.requireNonNull(App.class.getResource(film.getImagePath())).toExternalForm()));

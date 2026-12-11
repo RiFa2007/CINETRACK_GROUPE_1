@@ -5,6 +5,10 @@ target/
 .kotlin
 .env
 
+### Dumps de classpath locaux (générés par l'IDE/Maven, propres à la machine) ###
+cp.txt
+full_cp.txt
+
 ### IntelliJ IDEA ###
 .idea/modules.xml
 .idea/jarRepositories.xml

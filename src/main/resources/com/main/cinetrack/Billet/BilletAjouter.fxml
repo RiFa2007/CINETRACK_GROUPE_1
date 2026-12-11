@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane styleClass="form-root" prefHeight="583.0" prefWidth="676.0"
+            xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+            stylesheets="@../../css/form.css, @../../css/salle.css, @../../css/billet.css"
+            fx:controller="com.main.cinetrack.controllers.BilletControllers.BilletAjouterController">
+
+    <ScrollPane styleClass="form-scroll" fitToWidth="true" hbarPolicy="NEVER"
+                AnchorPane.topAnchor="0.0" AnchorPane.bottomAnchor="0.0"
+                AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0">
+        <content>
+            <VBox spacing="18.0">
+                <padding>
+                    <Insets bottom="40.0" left="50.0" right="50.0" top="40.0"/>
+                </padding>
+
+                <Label text="Créer un billet" styleClass="form-titre"/>
+                <Label text="Remplissez les informations ci-dessous pour ajouter un nouveau billet"
+                       styleClass="form-sous-titre" wrapText="true"/>
+
+                <GridPane hgap="30.0" vgap="16.0">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" minWidth="100.0"/>
+                        <ColumnConstraints hgrow="ALWAYS" minWidth="100.0"/>
+                    </columnConstraints>
+
+                    <!-- Ligne 0 : séance -->
+                    <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                        <Label text="Séance" styleClass="form-label"/>
+                        <ChoiceBox fx:id="seance" styleClass="form-champ" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <!-- Ligne 1 : tarif / nombre de clients -->
+                    <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                        <Label text="Tarif" styleClass="form-label"/>
+                        <ChoiceBox fx:id="tarif" styleClass="form-champ" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox spacing="6.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <Label text="Nombre de clients" styleClass="form-label"/>
+                        <TextField fx:id="nombreClients" promptText="Ex : 1"
+                                   styleClass="form-champ" maxWidth="Infinity"/>
+                    </VBox>
+
+                    <!-- Ligne 2 : place -->
+                    <VBox spacing="6.0" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.columnSpan="2">
+                        <Label text="Place" styleClass="form-label"/>
+                        <HBox alignment="CENTER_LEFT" spacing="15.0">
+                            <Button fx:id="btnSelectionnerPlace" text="Sélectionner une place"
+                                    styleClass="btn-retour" onAction="#selectionnerPlace"/>
+                            <Label fx:id="placeChoisie" text="Aucune place sélectionnée"
+                                   styleClass="form-nom-image"/>
+                        </HBox>
+                    </VBox>
+                </GridPane>
+
+                <HBox alignment="CENTER_RIGHT" spacing="15.0">
+                    <Button text="Retour" styleClass="btn-retour" onAction="#retourConsultation"/>
+                    <Button fx:id="btnValider" text="Créer le billet" styleClass="btn-creer" onAction="#ajouterBillet"/>
+                </HBox>
+            </VBox>
+        </content>
+    </ScrollPane>
+</AnchorPane>

@@ -1,9 +1,11 @@
 package com.main.cinetrack.controllers.SalleController;
 
 import com.main.cinetrack.controllers.MainController;
-import com.main.cinetrack.database.DataBaseConnexion;
+import com.main.cinetrack.exception.CapaciteNegativeException;
+import com.main.cinetrack.exception.DaoException;
+import com.main.cinetrack.exception.NomInvalideException;
+import com.main.cinetrack.main.App;
 import com.main.cinetrack.model.Salle;
-import com.main.cinetrack.repository.SalleRepository;
 import com.main.cinetrack.service.SalleService;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -35,9 +37,7 @@ public class SalleAjouterController {
     @FXML
     public void initialize() {
         try {
-            DataBaseConnexion db = new DataBaseConnexion();
-            SalleRepository repo = new SalleRepository(db);
-            this.salleService = new SalleService(repo, null);
+            this.salleService = App.getSalleService();
         } catch (Exception e) {
             System.err.println("Info BD SalleAjouterController : " + e.getMessage());
         }
@@ -70,13 +70,19 @@ public class SalleAjouterController {
 
         Salle nouvelleSalle = new Salle(0, nomTxt, cap, equipTxt);
 
-        // Enregistrement en base si service disponible
-        if (salleService != null) {
-            try {
-                salleService.ajouterSalle(nouvelleSalle);
-            } catch (Exception e) {
-                System.err.println("Erreur ajout salle BD : " + e.getMessage());
-            }
+        if (salleService == null) {
+            new Alert(Alert.AlertType.ERROR, "Service Salle indisponible.").showAndWait();
+            return;
+        }
+
+        try {
+            salleService.ajouterSalle(nouvelleSalle);
+        } catch (NomInvalideException | CapaciteNegativeException e) {
+            new Alert(Alert.AlertType.WARNING, e.getMessage()).showAndWait();
+            return;
+        } catch (DaoException e) {
+            new Alert(Alert.AlertType.ERROR, "Erreur base de données : " + e.getMessage()).showAndWait();
+            return;
         }
 
         Alert alerte = new Alert(Alert.AlertType.INFORMATION, "La salle \"" + nomTxt + "\" a été ajoutée avec succès !");

@@ -16,7 +16,7 @@
     <HBox alignment="CENTER">
         <ImageView>
             <image>
-                <Image url="@../images/CINETRACK.png" />
+                <Image url="@../images/CINETRAK.png" />
             </image>
         </ImageView>
     </HBox>
@@ -26,13 +26,13 @@
     <!-- Items du menu -->
 
     <!-- Home (actif) -->
-    <HBox alignment="CENTER_LEFT" onMouseClicked="#goHome" spacing="12" style="-fx-background-color: #E8F0FE; -fx-background-radius: 8; -fx-padding: 10 14 10 14; -fx-border-color: #2E6BE6; -fx-border-width: 0 0 0 3; -fx-border-style: solid none none none; -fx-cursor: hand;">
+    <HBox alignment="CENTER_LEFT" onMouseClicked="#goHome" spacing="12" fx:id="billetPage" style="-fx-background-color: #E8F0FE; -fx-background-radius: 8; -fx-padding: 10 14 10 14; -fx-border-color: #2E6BE6; -fx-border-width: 0 0 0 3; -fx-border-style: solid none none none; -fx-cursor: hand;">
         <SVGPath content="M11 0 L22 6 V19 Q22 22 19 22 H3 Q0 22 0 19 V6 Z" styleClass="nav-icon nav-icon-filled" />
-        <Label style="-fx-text-fill: #2E6BE6; -fx-font-weight: bold;" text="Home" />
+        <Label  text="Home" />
     </HBox>
 
     <!-- Films -->
-    <HBox alignment="CENTER_LEFT" onMouseClicked="#goFilms" spacing="12" style="-fx-padding: 10 14 10 14; -fx-cursor: hand;">
+    <HBox alignment="CENTER_LEFT" onMouseClicked="#goFilms" spacing="12" style="-fx-padding: 10 14 10 14; -fx-cursor: hand;" fx:id="filmsPage">
         <!-- Group : plusieurs SVGPath ne peuvent pas être mis directement comme un seul graphic -->
         <Group>
             <SVGPath content="M7.5 5H22.5C23.8807 5 25 6.11929 25 7.5V22.5C25 23.8807 23.8807 25 22.5 25H7.5C6.11929 25 5 23.8807 5 22.5V7.5C5 6.11929 6.11929 5 7.5 5Z" fill="TRANSPARENT" stroke="#21272A" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="2" />
@@ -50,13 +50,13 @@
     </HBox>
 
     <!-- Séance -->
-    <HBox alignment="CENTER_LEFT" onMouseClicked="#goSeance" spacing="12" style="-fx-padding: 10 14 10 14; -fx-cursor: hand;">
+    <HBox alignment="CENTER_LEFT" onMouseClicked="#goSeance" fx:id="seancePage" spacing="12" style="-fx-padding: 10 14 10 14; -fx-cursor: hand;">
         <SVGPath content="M4 9 L6 22 H16 L18 9 Z M4 9 C0 9 0 4 5 4 C5 0 10 0 11 3 C13 0 19 1 17 5 C22 5 21 9 18 9" styleClass="nav-icon" />
         <Label style="-fx-text-fill: #333;" text="Séance" />
     </HBox>
 
     <!-- Salle -->
-    <HBox alignment="CENTER_LEFT" onMouseClicked="#goSalle" spacing="12" style="-fx-padding: 10 14 10 14; -fx-cursor: hand;">
+    <HBox alignment="CENTER_LEFT" onMouseClicked="#goSalle" fx:id="sallePage" spacing="12" style="-fx-padding: 10 14 10 14; -fx-cursor: hand;">
         <SVGPath content="M4 10 V6 Q4 2 8 2 H14 Q18 2 18 6 V10 M2 10 Q0 10 0 12 V17 Q0 19 2 19 H20 Q22 19 22 17 V12 Q22 10 20 10 Q18 10 18 12 V14 H4 V12 Q4 10 2 10 M4 19 V22 M18 19 V22" styleClass="nav-icon" />
         <Label style="-fx-text-fill: #333;" text="Salle" />
     </HBox>
@@ -71,21 +71,7 @@
     <Region prefHeight="6" />
 
     <VBox alignment="CENTER" spacing="0">
-        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="10" style="-fx-background-color: white; -fx-background-radius: 20; -fx-padding: 8 12 8 12; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 6, 0, 0, 2);">
-            <Label style="-fx-text-fill: #333;" text="Inception" />
-            <Region HBox.hgrow="ALWAYS" />
-            <Label style="-fx-background-color: #DCE7FD; -fx-text-fill: #2E6BE6; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 3 10 3 10;" text="18h30" />
-        </HBox>
-
-        <Line endX="0" endY="24" startX="0" startY="0" style="-fx-stroke: #C9D4EA; -fx-stroke-width: 1.5;" />
-
-        <HBox alignment="CENTER_LEFT" maxWidth="Infinity" spacing="10" style="-fx-background-color: white; -fx-background-radius: 20; -fx-padding: 8 12 8 12; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 6, 0, 0, 2);">
-            <Label style="-fx-text-fill: #333;" text="Call of d..." />
-            <Region HBox.hgrow="ALWAYS" />
-            <Label style="-fx-background-color: #DCE7FD; -fx-text-fill: #2E6BE6; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 3 10 3 10;" text="20H30" />
-        </HBox>
-
-        <Label style="-fx-text-fill: #666; -fx-padding: 8 0 0 0;" text="•••" />
+        <Label style="-fx-text-fill: #888; -fx-font-size: 11;" text="Aucune séance à afficher" />
     </VBox>
 
     <!-- Pousse "Setting" vers le bas -->

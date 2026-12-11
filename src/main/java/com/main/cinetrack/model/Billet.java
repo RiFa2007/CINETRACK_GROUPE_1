@@ -3,27 +3,39 @@ package com.main.cinetrack.model;
 import java.util.UUID;
 
 public class Billet {
+    private int id;
     private UUID numero;
-    private int nombreDeClientAdmin;
+    private int nombreDeClient;
     private Tarif tarif;
     private Place place;
     private Seance seance;
 
-    public Billet(UUID numero,
-                  int nombreDeClientAdmin,
+    public Billet(int id,
+                  UUID numero,
+                  int nombreDeClient,
                   Tarif tarif,
                   Place place,
-                  Seance seance){
+                  Seance seance
+                  ){
         this.numero = numero;
-        this.nombreDeClientAdmin = nombreDeClientAdmin;
+        this.nombreDeClient = nombreDeClient;
         this.tarif = tarif;
         this.place = place;
         this.seance = seance;
+        this.id = id;
+    }
+
+    /** Constructeur pour une nouvelle réservation : le numéro (UUID) est généré par la base (uuidv7()). */
+    public Billet(int nombreDeClient,
+                  Tarif tarif,
+                  Place place,
+                  Seance seance){
+        this(0,null, nombreDeClient, tarif, place, seance);
     }
 
     //Getters
-    public int getNombreDeClientAdmin() {
-        return nombreDeClientAdmin;
+    public int getNombreDeClient() {
+        return nombreDeClient;
     }
     public UUID getNumero() {
         return numero;
@@ -41,8 +53,11 @@ public class Billet {
     }
 
     // Setters
-    public void setNombreDeClientAdmin(int nombreDeClientAdmin) {
-        this.nombreDeClientAdmin = nombreDeClientAdmin;
+    public void setNumero(UUID numero) {
+        this.numero = numero;
+    }
+    public void setNombreDeClient(int nombreDeClient) {
+        this.nombreDeClient = nombreDeClient;
     }
     public void setTarif(Tarif tarif) {
         this.tarif = tarif;

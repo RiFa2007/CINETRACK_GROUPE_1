@@ -16,7 +16,7 @@
     <HBox alignment="CENTER">
         <ImageView>
             <image>
-                <Image url="@../images/CINETRACK.png" />
+                <Image url="@../images/CINETRAK.png" />
             </image>
         </ImageView>
     </HBox>

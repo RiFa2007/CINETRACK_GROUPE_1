@@ -49,17 +49,18 @@ public class SeanceRepository implements ISeanceRepository {
 
     @Override
     public void modifier(Seance seance) {
-        String sql = "UPDATE seances SET idFilm = ?, dateSeance = ?, heure = ?, placesDispo = ? " +
+        String sql = "UPDATE seances SET idfilm = ?, idsalle = ?, dateSeance = ?, heure = ?, placesDispo = ? " +
                 "WHERE id = ?";
 
         try (Connection connection = db.getConnection();
              PreparedStatement stmt = connection.prepareStatement(sql)) {
 
             stmt.setInt(1, seance.getFilm().getIdFilm());
-            stmt.setDate(2, Date.valueOf(seance.getDateSeance()));
-            stmt.setTime(3, Time.valueOf(seance.getHeure()));
-            stmt.setInt(4, seance.getPlacesDispo());
-            stmt.setInt(5, seance.getIdSeance());
+            stmt.setInt(2, seance.getSalle().getIdSalle());
+            stmt.setDate(3, Date.valueOf(seance.getDateSeance()));
+            stmt.setTime(4, Time.valueOf(seance.getHeure()));
+            stmt.setInt(5, seance.getPlacesDispo());
+            stmt.setInt(6, seance.getIdSeance());
 
             stmt.executeUpdate();
 

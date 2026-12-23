@@ -4,15 +4,20 @@ import com.main.cinetrack.exception.CapaciteNegativeException;
 import com.main.cinetrack.exception.IdInvalideException;
 import com.main.cinetrack.exception.NomInvalideException;
 import com.main.cinetrack.exception.SalleIntrouvableException;
+import com.main.cinetrack.model.Permission;
 import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.model.Seance;
+import com.main.cinetrack.model.Utilisateur;
 import com.main.cinetrack.repository.ISalleRepository;
 import com.main.cinetrack.repository.ISeanceRepository;
+import com.main.cinetrack.security.UserSession;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 
 public class SalleServiceTests {
@@ -62,7 +67,13 @@ public class SalleServiceTests {
 
     @BeforeEach
     public void setup() {
+        UserSession.login(new Utilisateur(), EnumSet.allOf(Permission.class));
         service = new SalleService(new FakeSalleRepository());
+    }
+
+    @AfterEach
+    public void tearDown() {
+        UserSession.logout();
     }
 
     @Test

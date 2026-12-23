@@ -12,7 +12,9 @@ import com.main.cinetrack.exception.GenreInvalideException;
 import com.main.cinetrack.exception.NoteInvalideException;
 import com.main.cinetrack.exception.TitreInvalideException;
 import com.main.cinetrack.model.Film;
+import com.main.cinetrack.model.Permission;
 import com.main.cinetrack.repository.IFilmRepository;
+import com.main.cinetrack.security.UserSession;
 
 /**
  * Service de gestion des films : validation, doublons, CRUD et recherche.
@@ -24,6 +26,10 @@ public class FilmService {
 
     public FilmService(IFilmRepository filmRepository) {
         this.filmRepository = filmRepository;
+    }
+
+    public boolean can(Permission permission) {
+        return UserSession.can(permission);
     }
 
     // ------------------------------------------------------------------
@@ -64,6 +70,9 @@ public class FilmService {
     // ------------------------------------------------------------------
 
     public void ajouterFilm(Film film) throws FilmInvalideException, FilmDejaExistantException {
+        if (!can(Permission.AJOUTER_FILM)) {
+            throw new SecurityException("Permission requise : " + Permission.AJOUTER_FILM);
+        }
         validerFilm(film);
         if (titreDejaPris(film.getTitre(), 0)) {
             throw new FilmDejaExistantException("Ce titre existe déjà : " + film.getTitre().trim());
@@ -73,8 +82,11 @@ public class FilmService {
 
     public void modifierFilm(Film film)
             throws FilmInvalideException, FilmIntrouvableException, FilmDejaExistantException {
+        if (!can(Permission.MODIFIER_FILM)) {
+            throw new SecurityException("Permission requise : " + Permission.MODIFIER_FILM);
+        }
         validerFilm(film);
-        getFilmById(film.getIdFilm()); // vérifie que le film existe
+        trouverFilmParId(film.getIdFilm());
         if (titreDejaPris(film.getTitre(), film.getIdFilm())) {
             throw new FilmDejaExistantException("Un autre film possède déjà ce titre.");
         }
@@ -82,11 +94,21 @@ public class FilmService {
     }
 
     public void supprimerFilm(int id) throws FilmIntrouvableException {
-        getFilmById(id); // vérifie que le film existe
+        if (!can(Permission.SUPPRIMER_FILM)) {
+            throw new SecurityException("Permission requise : " + Permission.SUPPRIMER_FILM);
+        }
+        trouverFilmParId(id);
         filmRepository.supprimer(id);
     }
 
     public Film getFilmById(int id) throws FilmIntrouvableException {
+        if (!can(Permission.CONSULTER_FILM)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_FILM);
+        }
+        return trouverFilmParId(id);
+    }
+
+    private Film trouverFilmParId(int id) throws FilmIntrouvableException {
         if (id <= 0) {
             throw new FilmIntrouvableException("Identifiant invalide : " + id);
         }
@@ -102,18 +124,24 @@ public class FilmService {
     // ------------------------------------------------------------------
 
     public List<Film> listeFilm() {
+        if (!can(Permission.CONSULTER_FILM)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_FILM);
+        }
         return filmRepository.findAll();
     }
 
     /** Recherche simple par titre ou par genre (contient, sans tenir compte de la casse). */
     public List<Film> rechercherFilm(FiltreFilm filtre, String valeur) {
+        if (!can(Permission.CONSULTER_FILM)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_FILM);
+        }
         if (valeur == null || valeur.trim().isEmpty()) {
-            return listeFilm();
+            return filmRepository.findAll();
         }
         String recherche = valeur.trim().toLowerCase();
         List<Film> resultat = new ArrayList<>();
 
-        for (Film f : listeFilm()) {
+        for (Film f : filmRepository.findAll()) {
             String texte = (filtre == FiltreFilm.GENRE) ? f.getGenre() : f.getTitre();
             if (texte != null && texte.toLowerCase().contains(recherche)) {
                 resultat.add(f);

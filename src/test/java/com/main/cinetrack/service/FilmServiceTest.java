@@ -8,11 +8,16 @@ import com.main.cinetrack.exception.GenreInvalideException;
 import com.main.cinetrack.exception.NoteInvalideException;
 import com.main.cinetrack.exception.TitreInvalideException;
 import com.main.cinetrack.model.Film;
+import com.main.cinetrack.model.Permission;
+import com.main.cinetrack.model.Utilisateur;
 import com.main.cinetrack.repository.IFilmRepository;
+import com.main.cinetrack.security.UserSession;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -87,7 +92,25 @@ public class FilmServiceTest {
 
     @BeforeEach
     void setUp() {
+        UserSession.login(new Utilisateur(), EnumSet.allOf(Permission.class));
         service = new FilmService(new FakeFilmRepository());
+    }
+
+    @AfterEach
+    void tearDown() {
+        UserSession.logout();
+    }
+
+    @Test
+    void chaqueOperationNecessiteSaPermission() {
+        UserSession.login(new Utilisateur(), EnumSet.of(Permission.AJOUTER_FILM));
+
+        assertTrue(service.can(Permission.AJOUTER_FILM));
+        assertFalse(service.can(Permission.CONSULTER_FILM));
+        assertDoesNotThrow(
+                () -> service.ajouterFilm(new Film("Un titre", "genre", 100, 8, "", null))
+        );
+        assertThrows(SecurityException.class, () -> service.listeFilm());
     }
 
     @Test

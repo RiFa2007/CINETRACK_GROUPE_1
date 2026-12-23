@@ -7,17 +7,22 @@ import com.main.cinetrack.exception.SalleOccupeeException;
 import com.main.cinetrack.exception.SeanceIntrouvableException;
 import com.main.cinetrack.exception.SeanceInvalideException;
 import com.main.cinetrack.model.Film;
+import com.main.cinetrack.model.Permission;
 import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.model.Seance;
+import com.main.cinetrack.model.Utilisateur;
 import com.main.cinetrack.repository.IFilmRepository;
 import com.main.cinetrack.repository.ISalleRepository;
 import com.main.cinetrack.repository.ISeanceRepository;
+import com.main.cinetrack.security.UserSession;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -132,6 +137,7 @@ public class SeanceServiceTest {
 
     @BeforeEach
     void setUp() {
+        UserSession.login(new Utilisateur(), EnumSet.allOf(Permission.class));
         service = new SeanceService(new FakeSeanceRepository());
 
         fakeFilmRepo = new FakeFilmRepository();
@@ -139,6 +145,11 @@ public class SeanceServiceTest {
         fakeFilmRepo.ajouter(film(1));
         fakeSalleRepo.ajouter(salle(1));
         serviceComplet = new SeanceService(new FakeSeanceRepository(), fakeFilmRepo, fakeSalleRepo);
+    }
+
+    @AfterEach
+    void tearDown() {
+        UserSession.logout();
     }
 
     // ------------------------------------------------------------------

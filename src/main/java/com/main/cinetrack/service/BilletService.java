@@ -13,9 +13,11 @@ import java.util.stream.Collectors;
 import com.main.cinetrack.exception.PlaceReserveeException;
 import com.main.cinetrack.exception.PlacesInsuffisantesException;
 import com.main.cinetrack.model.Billet;
+import com.main.cinetrack.model.Permission;
 import com.main.cinetrack.model.Place;
 import com.main.cinetrack.model.Seance;
 import com.main.cinetrack.repository.IBilletRepository;
+import com.main.cinetrack.security.UserSession;
 
 public class BilletService {
 
@@ -23,6 +25,10 @@ public class BilletService {
 
     public BilletService(IBilletRepository billetRepository) {
         this.billetRepository = Objects.requireNonNull(billetRepository, "billetRepository ne doit pas être nul");
+    }
+
+    public boolean can(Permission permission) {
+        return UserSession.can(permission);
     }
 
     /**
@@ -41,6 +47,9 @@ public class BilletService {
      * Vérifie si la place est libre et si la séance dispose encore de places.
      */
     public boolean verifierdispoPlace(Seance seance, Place place) {
+        if (!can(Permission.CONSULTER_BILLET)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_BILLET);
+        }
         if (seance == null || place == null) {
             return false;
         }
@@ -51,6 +60,9 @@ public class BilletService {
     }
 
     public List<Billet> listerBillet(){
+        if (!can(Permission.CONSULTER_BILLET)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_BILLET);
+        }
         return billetRepository.findAll();
     }
 
@@ -58,49 +70,21 @@ public class BilletService {
      * Valide et ajoute un billet dans le repository.
      */
     public void ajouterReservation(Billet billet) throws Exception {
+        if (!can(Permission.AJOUTER_BILLET)) {
+            throw new SecurityException("Permission requise : " + Permission.AJOUTER_BILLET);
+        }
         billetRepository.ajouter(billet);
     }
 
 
-    /**
-     * Met à jour une réservation existante après vérification des champs essentiels.
-     */
+    /** La modification est désactivée car aucune permission de modification de billet n'existe. */
     public void modifierReservation(Billet billet) {
-        if (billet == null) {
-            throw new IllegalArgumentException("Le billet ne peut pas être nul.");
-        }
-        if (billet.getNumero() == null) {
-            throw new IllegalArgumentException("Le numéro (UUID) du billet est obligatoire pour la modification.");
-        }
-        if (billet.getNombreDeClient() <= 0) {
-            throw new IllegalArgumentException("Le nombre de clients admis doit être supérieur à 0.");
-        }
-        if (billet.getTarif() == null) {
-            throw new IllegalArgumentException("Le tarif du billet est obligatoire.");
-        }
-
-        billetRepository.modifier(billet);
+        throw new SecurityException("La modification de billets n'est pas autorisée.");
     }
 
-    /**
-     * Annule / supprime une réservation à partir de son UUID.
-     */
+    /** L'annulation est désactivée car aucune permission de suppression de billet n'existe. */
     public boolean annulerReservation(UUID idBillet) {
-        if (idBillet == null) {
-            return false;
-        }
-        Billet existant = billetRepository.findById(idBillet);
-        if (existant == null) {
-            return false;
-        }
-
-        Seance seance = existant.getSeance();
-        if (seance != null) {
-            seance.setPlacesDispo(seance.getPlacesDispo() + existant.getNombreDeClient());
-        }
-
-        billetRepository.supprimer(idBillet);
-        return true;
+        throw new SecurityException("L'annulation de billets n'est pas autorisée.");
     }
 
     /**
@@ -118,6 +102,9 @@ public class BilletService {
      * Filtre les billets dont la séance correspond à la date demandée.
      */
     public List<Billet> listerReservationBydate(Date date) {
+        if (!can(Permission.CONSULTER_BILLET)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_BILLET);
+        }
         if (date == null) {
             return Collections.emptyList();
         }

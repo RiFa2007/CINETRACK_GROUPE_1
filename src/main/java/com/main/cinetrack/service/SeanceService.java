@@ -10,11 +10,13 @@ import com.main.cinetrack.exception.SalleOccupeeException;
 import com.main.cinetrack.exception.SeanceIntrouvableException;
 import com.main.cinetrack.exception.SeanceInvalideException;
 import com.main.cinetrack.model.Film;
+import com.main.cinetrack.model.Permission;
 import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.model.Seance;
 import com.main.cinetrack.repository.IFilmRepository;
 import com.main.cinetrack.repository.ISalleRepository;
 import com.main.cinetrack.repository.ISeanceRepository;
+import com.main.cinetrack.security.UserSession;
 
 /**
  * Service de gestion des séances : validation, vérification de salle occupée et CRUD.
@@ -40,6 +42,10 @@ public class SeanceService {
         this.salleRepository = salleRepository;
     }
 
+    public boolean can(Permission permission) {
+        return UserSession.can(permission);
+    }
+
     // ------------------------------------------------------------------
     // CRUD séance
     // ------------------------------------------------------------------
@@ -47,6 +53,9 @@ public class SeanceService {
     public void ajouterSeance(Seance s)
             throws SeanceInvalideException, SalleOccupeeException, FilmIntrouvableException,
             SalleIntrouvableException, java.sql.SQLException, ClassNotFoundException {
+        if (!can(Permission.AJOUTER_SEANCE)) {
+            throw new SecurityException("Permission requise : " + Permission.AJOUTER_SEANCE);
+        }
         valideSeance(s);
         verifierFilmEtSalle(s);
         nettoyer(s);
@@ -59,11 +68,14 @@ public class SeanceService {
     public void modifierSeance(Seance s)
             throws SeanceInvalideException, SalleOccupeeException, IdInvalideException,
             SeanceIntrouvableException, FilmIntrouvableException, SalleIntrouvableException {
+        if (!can(Permission.MODIFIER_SEANCE)) {
+            throw new SecurityException("Permission requise : " + Permission.MODIFIER_SEANCE);
+        }
         valideSeance(s);
         if (s.getIdSeance() <= 0) {
             throw new IdInvalideException("L'identifiant de la séance est invalide.");
         }
-        recupererSeance(s.getIdSeance());
+        trouverSeanceParId(s.getIdSeance());
         verifierFilmEtSalle(s);
         nettoyer(s);
         if (salleOccupee(s, s.getIdSeance())) {
@@ -73,11 +85,21 @@ public class SeanceService {
     }
 
     public void supprimerSeance(int id) throws SeanceIntrouvableException {
-        recupererSeance(id);
+        if (!can(Permission.SUPPRIMER_SEANCE)) {
+            throw new SecurityException("Permission requise : " + Permission.SUPPRIMER_SEANCE);
+        }
+        trouverSeanceParId(id);
         seanceRepository.supprimer(id);
     }
 
     public Seance recupererSeance(int id) throws SeanceIntrouvableException {
+        if (!can(Permission.CONSULTER_SEANCE)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_SEANCE);
+        }
+        return trouverSeanceParId(id);
+    }
+
+    private Seance trouverSeanceParId(int id) throws SeanceIntrouvableException {
         if (id <= 0) {
             throw new SeanceIntrouvableException("Identifiant de séance invalide : " + id);
         }
@@ -89,12 +111,18 @@ public class SeanceService {
     }
 
     public List<Seance> listerSeance() {
-        List<Seance> seances = seanceRepository.findAll();
+        if (!can(Permission.CONSULTER_SEANCE)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_SEANCE);
+        }
+        List<Seance> seances = trouverToutesLesSeances();
         return seances != null ? seances : new ArrayList<>();
     }
 
     /** Retourne les séances d'une date donnée (format "yyyy-MM-dd"). */
     public List<Seance> rechercherParDate(String date) {
+        if (!can(Permission.CONSULTER_SEANCE)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_SEANCE);
+        }
         if (date == null || date.trim().isEmpty()) {
             return new ArrayList<>();
         }
@@ -104,8 +132,15 @@ public class SeanceService {
 
     /** Retourne les 3 prochaines séances. */
     public List<Seance> troisProchainesSeances() {
+        if (!can(Permission.CONSULTER_SEANCE)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_SEANCE);
+        }
         List<Seance> seances = seanceRepository.troisProchaineSeance();
         return seances != null ? seances : new ArrayList<>();
+    }
+
+    private List<Seance> trouverToutesLesSeances() {
+        return seanceRepository.findAll();
     }
 
     // ------------------------------------------------------------------
@@ -168,7 +203,11 @@ public class SeanceService {
      */
     private boolean salleOccupee(Seance s, int idSeance) {
         int idSalle = (s.getSalle() != null) ? s.getSalle().getIdSalle() : 0;
-        for (Seance autre : listerSeance()) {
+        List<Seance> seances = trouverToutesLesSeances();
+        if (seances == null) {
+            return false;
+        }
+        for (Seance autre : seances) {
             int autreIdSalle = (autre.getSalle() != null) ? autre.getSalle().getIdSalle() : 0;
             if (autre.getIdSeance() != idSeance
                     && autreIdSalle == idSalle

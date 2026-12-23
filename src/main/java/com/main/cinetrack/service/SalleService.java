@@ -9,10 +9,12 @@ import com.main.cinetrack.exception.CapaciteNegativeException;
 import com.main.cinetrack.exception.IdInvalideException;
 import com.main.cinetrack.exception.NomInvalideException;
 import com.main.cinetrack.exception.SalleIntrouvableException;
+import com.main.cinetrack.model.Permission;
 import com.main.cinetrack.model.Salle;
 import com.main.cinetrack.model.Seance;
 import com.main.cinetrack.repository.ISalleRepository;
 import com.main.cinetrack.repository.ISeanceRepository;
+import com.main.cinetrack.security.UserSession;
 
 public class SalleService {
 
@@ -22,14 +24,24 @@ public class SalleService {
         this.salleRepository = salleRepository;
     }
 
+    public boolean can(Permission permission) {
+        return UserSession.can(permission);
+    }
+
     public void supprimerSalle(int id) throws SalleIntrouvableException {
-        recupereSalle(id);
+        if (!can(Permission.SUPPRIMER_SALLE)) {
+            throw new SecurityException("Permission requise : " + Permission.SUPPRIMER_SALLE);
+        }
+        trouverSalleParId(id);
         salleRepository.supprimer(id);
     }
 
     public void modifierSalle(Salle s) throws NomInvalideException,
             CapaciteNegativeException,
             IdInvalideException {
+        if (!can(Permission.MODIFIER_SALLE)) {
+            throw new SecurityException("Permission requise : " + Permission.MODIFIER_SALLE);
+        }
         if (s == null) {
             throw new NomInvalideException("La salle ne doit pas être null");
         }
@@ -37,18 +49,28 @@ public class SalleService {
             throw new IdInvalideException("L'id de la salle est invalide");
         }
         valideSalle(s);
-        recupereSalle(s.getIdSalle());
+        trouverSalleParId(s.getIdSalle());
         s.setNom(s.getNom().trim());
         salleRepository.modifier(s);
     }
 
     public void ajouterSalle(Salle s) throws NomInvalideException, CapaciteNegativeException {
+        if (!can(Permission.AJOUTER_SALLE)) {
+            throw new SecurityException("Permission requise : " + Permission.AJOUTER_SALLE);
+        }
         valideSalle(s);
         s.setNom(s.getNom().trim());
         salleRepository.ajouter(s);
     }
 
     public Salle recupereSalle(int id) throws SalleIntrouvableException {
+        if (!can(Permission.CONSULTER_SALLE)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_SALLE);
+        }
+        return trouverSalleParId(id);
+    }
+
+    private Salle trouverSalleParId(int id) throws SalleIntrouvableException {
         if (id <= 0) {
             throw new SalleIntrouvableException("L'id de la salle est invalide");
         }
@@ -73,6 +95,9 @@ public class SalleService {
 
 
     public List<Salle> listerSalle() {
+        if (!can(Permission.CONSULTER_SALLE)) {
+            throw new SecurityException("Permission requise : " + Permission.CONSULTER_SALLE);
+        }
         List<Salle> salles = salleRepository.findAll();
         return salles != null ? salles : new ArrayList<>();
     }

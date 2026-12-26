@@ -11,6 +11,7 @@ public class NavbarController {
     public HBox seancePage;
     public HBox filmsPage;
     public HBox sallePage;
+    public HBox tarifPage;
 
     private static final String ACTIVE_STYLE =
             "-fx-background-color: #E8F0FE; -fx-background-radius: 8; -fx-padding: 10 14 10 14;" +
@@ -20,7 +21,7 @@ public class NavbarController {
 
     // Liste construite à l'appel, car les champs @FXML sont injectés après le constructeur
     private List<HBox> allItems() {
-        return Arrays.asList(billetPage, seancePage, filmsPage, sallePage);
+        return Arrays.asList(billetPage, seancePage, filmsPage, sallePage, tarifPage);
     }
 
     private void setActive(HBox active) {
@@ -44,6 +45,7 @@ public class NavbarController {
     public void goFilms() { navigateTo("film/film_consultation", filmsPage); }
     public void goSalle() { navigateTo("Salle/SalleConsultation", sallePage); }
     public void goSeance() { navigateTo("Seance/SeanceConsultation", seancePage); }
+    public void goTarif() { navigateTo("Tarif/TarifConsultation", tarifPage); }
 
     public void goSetting() {
         // TODO

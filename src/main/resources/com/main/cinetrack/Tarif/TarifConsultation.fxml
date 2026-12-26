@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox styleClass="root-pane" prefHeight="583.0" prefWidth="676.0" spacing="20.0"
+      xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
+      stylesheets="@../../css/films.css, @../../css/salle.css"
+      fx:controller="com.main.cinetrack.controllers.TarifController.TarifController">
+    <padding>
+        <Insets bottom="30.0" left="30.0" right="30.0" top="30.0"/>
+    </padding>
+
+    <!-- Barre de recherche -->
+    <HBox alignment="CENTER_LEFT" spacing="15.0">
+        <children>
+            <HBox styleClass="search-box" alignment="CENTER_LEFT" spacing="8.0" HBox.hgrow="ALWAYS">
+                <children>
+                    <Region styleClass="icon-search"/>
+                    <TextField fx:id="bar_de_recherche" promptText="Rechercher un tarif par nom..." styleClass="search-field" HBox.hgrow="ALWAYS"/>
+                </children>
+            </HBox>
+        </children>
+    </HBox>
+
+    <!-- Titre et bouton d'ajout -->
+    <HBox alignment="CENTER_LEFT" spacing="15.0">
+        <children>
+            <Label text="Gestion des tarifs" styleClass="titre-page"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="ajouter" text="+ Ajouter un tarif" onAction="#pageAjouter" styleClass="btn-creer"/>
+        </children>
+    </HBox>
+
+    <!-- Tableau des tarifs -->
+    <TableView fx:id="ListTarif" styleClass="table-films" VBox.vgrow="ALWAYS">
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
+        <columns>
+            <TableColumn fx:id="colId" prefWidth="60.0" text="ID"/>
+            <TableColumn fx:id="colNom" prefWidth="250.0" text="Nom du tarif"/>
+            <TableColumn fx:id="colPrix" prefWidth="180.0" text="Prix"/>
+            <TableColumn fx:id="colActions" prefWidth="130.0" text="Actions"/>
+        </columns>
+    </TableView>
+</VBox>
